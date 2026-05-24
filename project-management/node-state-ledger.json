@@ -169,6 +169,26 @@
         ".worktrees/ 已加入 .gitignore"
       ],
       "next_action": "派生 ws-ui/ws-api/ws-word 支线分别实现 agent UI、agent API、Word 工具桥接"
+    },
+    {
+      "node_id": "N-20260524-008",
+      "title": "WS-UI Agent 对话面板基础闭环（mock）",
+      "workstream": "WS6",
+      "owner": "ws-ui",
+      "status": "待验证",
+      "started_at": "2026-05-24 13:20",
+      "acceptance": "任务窗格完成消息流、状态机、失败重试、可折叠工具日志与统一中文错误引导",
+      "artifacts": [
+        "src/App.tsx",
+        "src/styles.css",
+        "project-management/node-state-ledger.json"
+      ],
+      "evidence": [
+        "mockSendMessage 接口形状对齐未来 /api/agent/message",
+        "实现 idle/sending/success/error 状态显示与最近错误提示",
+        "实现输入 -> 发送 -> assistant 回复（mock）-> 工具日志记录流程"
+      ],
+      "next_action": "主线在 Excel 任务窗格实机验收（含服务未启动与重试场景）"
     }
   ]
 }

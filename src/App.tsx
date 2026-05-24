@@ -1,17 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import FeatureGrid from "./components/FeatureGrid";
-import HostDiagnostics from "./components/HostDiagnostics";
+import { FormEvent, KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 
 type OfficeHostState = {
   isReady: boolean;
   host: string;
   platform: string;
-};
-
-const defaultHostState: OfficeHostState = {
-  isReady: false,
-  host: "未连接",
-  platform: "未识别"
 };
 
 type ServiceState = {
@@ -21,12 +13,62 @@ type ServiceState = {
   detail: string;
 };
 
-const COMMAND_EVENT_KEY = "asset-eval-command-event";
-const LOCAL_SERVICE_HINT = "请先启动本地服务（npm run service），再重试。";
+type SessionStatus = "idle" | "sending" | "success" | "error";
+type ToolLogStatus = "success" | "error" | "running";
+
+type ChatMessage = {
+  id: string;
+  role: "assistant" | "user";
+  content: string;
+  createdAt: string;
+};
+
+type ToolLogRecord = {
+  id: string;
+  at: string;
+  tool: string;
+  status: ToolLogStatus;
+  summary: string;
+};
+
+type AgentMessageRequest = {
+  sessionId: string;
+  message: string;
+  model: string;
+  agent: string;
+  context: {
+    host: string;
+    platform: string;
+  };
+};
+
+type AgentMessageResponse = {
+  sessionId: string;
+  status: "success";
+  reply: string;
+  toolLogs: ToolLogRecord[];
+  createdAt: string;
+};
+
+const LOCAL_SERVICE_HINT = "请先启动 npm run service，再重试。";
+const GENERIC_ERROR_HINT = "消息发送失败，请点击“重试发送”。";
+const STATUS_LABELS: Record<SessionStatus, string> = {
+  idle: "空闲",
+  sending: "发送中",
+  success: "成功",
+  error: "异常"
+};
+
+const defaultHostState: OfficeHostState = {
+  isReady: false,
+  host: "未连接",
+  platform: "未识别"
+};
 
 function normalizeErrorMessage(input: unknown): string {
   const raw = input instanceof Error ? input.message : String(input ?? "");
   const lower = raw.toLowerCase();
+
   if (
     lower.includes("failed to fetch") ||
     lower.includes("networkerror") ||
@@ -35,14 +77,64 @@ function normalizeErrorMessage(input: unknown): string {
   ) {
     return LOCAL_SERVICE_HINT;
   }
-  if (!raw.trim()) {
-    return "未知错误";
+
+  return GENERIC_ERROR_HINT;
+}
+
+const wait = (ms: number) =>
+  new Promise<void>((resolve) => {
+    window.setTimeout(resolve, ms);
+  });
+
+async function mockSendMessage(payload: AgentMessageRequest): Promise<AgentMessageResponse> {
+  await wait(520);
+
+  if (payload.message.includes("模拟失败")) {
+    throw new Error("MOCK_FAILED");
   }
-  return raw;
+
+  const now = new Date();
+  const time = now.toLocaleTimeString("zh-CN", { hour12: false });
+  const toolLogs: ToolLogRecord[] = [
+    {
+      id: `tool-${Date.now()}-ctx`,
+      at: time,
+      tool: "context.read",
+      status: "success",
+      summary: `已读取宿主上下文：${payload.context.host}/${payload.context.platform}`
+    },
+    {
+      id: `tool-${Date.now()}-compose`,
+      at: time,
+      tool: "agent.compose",
+      status: "success",
+      summary: `已完成 mock 响应生成（模型：${payload.model}）`
+    }
+  ];
+
+  if (payload.message.includes("扫描")) {
+    toolLogs.push({
+      id: `tool-${Date.now()}-scan`,
+      at: time,
+      tool: "project.scan.preview",
+      status: "success",
+      summary: "已模拟扫描结果：3 个文件样例"
+    });
+  }
+
+  return {
+    sessionId: payload.sessionId,
+    status: "success",
+    reply: `已收到：${payload.message}\n（mock）我会继续按“资产评估助手”流程处理下一步。`,
+    toolLogs,
+    createdAt: now.toISOString()
+  };
 }
 
 export default function App() {
-  const handledCommandRef = useRef<string | null>(null);
+  const sessionIdRef = useRef(`session-${Date.now()}`);
+  const messageEndRef = useRef<HTMLDivElement | null>(null);
+
   const [officeState, setOfficeState] = useState<OfficeHostState>(defaultHostState);
   const [serviceState, setServiceState] = useState<ServiceState>({
     ok: false,
@@ -50,6 +142,21 @@ export default function App() {
     message: "检测本地服务",
     detail: "正在连接 /api/health"
   });
+  const [sessionStatus, setSessionStatus] = useState<SessionStatus>("idle");
+  const [recentError, setRecentError] = useState<string>("");
+  const [model] = useState("mock-agent-v1");
+  const [agent] = useState("asset-eval-assistant");
+  const [draft, setDraft] = useState("");
+  const [lastFailedMessage, setLastFailedMessage] = useState<string | null>(null);
+  const [toolLogs, setToolLogs] = useState<ToolLogRecord[]>([]);
+  const [messages, setMessages] = useState<ChatMessage[]>([
+    {
+      id: "welcome",
+      role: "assistant",
+      content: "你好，我是资产评估助手。请先选择数据区域，然后告诉我你的需求。",
+      createdAt: new Date().toLocaleTimeString("zh-CN", { hour12: false })
+    }
+  ]);
 
   useEffect(() => {
     if (typeof Office === "undefined" || typeof Office.onReady !== "function") {
@@ -64,164 +171,6 @@ export default function App() {
       });
     });
   }, []);
-
-  useEffect(() => {
-    if (!officeState.isReady || typeof window === "undefined") {
-      return;
-    }
-
-    const getCurrentCommand = () => {
-      const searchCmd = new URLSearchParams(window.location.search).get("cmd");
-      if (searchCmd) return searchCmd;
-
-      const hash = window.location.hash.startsWith("#") ? window.location.hash.slice(1) : window.location.hash;
-      return new URLSearchParams(hash).get("cmd");
-    };
-
-    const writeSelectedText = async (text: string) =>
-      new Promise<void>((resolve, reject) => {
-        Office.context.document.setSelectedDataAsync(text, (result) => {
-          if (result.status === Office.AsyncResultStatus.Succeeded) {
-            resolve();
-            return;
-          }
-          reject(new Error(result.error?.message ?? "写入失败"));
-        });
-      });
-
-    const apiBase =
-      typeof window !== "undefined" && /^https?:\/\//.test(window.location.origin)
-        ? window.location.origin
-        : "https://localhost:3000";
-    const apiUrl = (path: string) => `${apiBase}${path}`;
-
-    const runQuickCommand = async (cmd: string) => {
-      try {
-        if (cmd === "health") {
-          const response = await fetch(apiUrl("/api/health"));
-          const payload = await response.json();
-          const text = response.ok
-            ? `健康检查通过: ${payload.service ?? "local-service"} / ${payload.port ?? "-"} / ${payload.timestamp ?? ""}`
-            : `健康检查失败: HTTP ${response.status}`;
-          await writeSelectedText(text);
-          return;
-        }
-
-        if (cmd === "health-verbose") {
-          const response = await fetch(apiUrl("/api/health"));
-          const payload = await response.json();
-          const hostText = `${officeState.host}/${officeState.platform}`;
-          const text = response.ok
-            ? `健康详细: ${payload.service ?? "local-service"} | ${payload.port ?? "-"} | ${payload.timestamp ?? ""} | ${hostText}`
-            : `健康详细失败: HTTP ${response.status} | ${hostText}`;
-          await writeSelectedText(text);
-          return;
-        }
-
-        if (cmd === "scan") {
-          const pathResponse = await fetch(apiUrl("/api/project/default-path"));
-          const pathPayload = await pathResponse.json();
-          const inputDir = pathPayload?.data?.defaultInputDir;
-
-          const response = await fetch(apiUrl("/api/project/analyze"), {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ inputDir })
-          });
-          const payload = await response.json();
-          const text = response.ok
-            ? `资料扫描: ${payload.fileCount ?? 0} 个文件`
-            : `资料扫描失败: ${payload.error ?? "SCAN_FAILED"}`;
-          await writeSelectedText(text);
-          return;
-        }
-
-        if (cmd === "scan-preview") {
-          const pathResponse = await fetch(apiUrl("/api/project/default-path"));
-          const pathPayload = await pathResponse.json();
-          const inputDir = pathPayload?.data?.defaultInputDir;
-          const response = await fetch(apiUrl("/api/project/analyze"), {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ inputDir })
-          });
-          const payload = await response.json();
-          const sample = Array.isArray(payload?.files)
-            ? payload.files.slice(0, 3).map((f: { name?: string }) => f.name ?? "unknown").join(", ")
-            : "";
-          const text = response.ok
-            ? `扫描预览: ${payload.fileCount ?? 0} 个 | ${sample || "无样例"}`
-            : `扫描预览失败: ${payload.error ?? "SCAN_PREVIEW_FAILED"}`;
-          await writeSelectedText(text);
-          return;
-        }
-
-        if (cmd === "stamp") {
-          await writeSelectedText(`资产评估助手打点: ${new Date().toLocaleString()}`);
-          return;
-        }
-
-        if (cmd === "stamp-iso") {
-          await writeSelectedText(`资产评估助手ISO: ${new Date().toISOString()}`);
-          return;
-        }
-
-        if (cmd === "word-stamp") {
-          await writeSelectedText(`资产评估助手测试标记: ${new Date().toLocaleString()}`);
-        }
-      } catch (error) {
-        const reason = normalizeErrorMessage(error);
-        await writeSelectedText(`命令执行失败：${reason}`);
-      }
-    };
-
-    const triggerFromLocation = () => {
-      const cmd = getCurrentCommand();
-      if (!cmd || handledCommandRef.current === cmd) {
-        return;
-      }
-      handledCommandRef.current = cmd;
-      void runQuickCommand(cmd);
-    };
-
-    const triggerFromStorage = (event: StorageEvent) => {
-      if (event.key !== COMMAND_EVENT_KEY || !event.newValue) {
-        return;
-      }
-
-      try {
-        const payload = JSON.parse(event.newValue) as { command?: string; id?: string };
-        if (!payload.command || !payload.id || handledCommandRef.current === payload.id) {
-          return;
-        }
-        handledCommandRef.current = payload.id;
-        void runQuickCommand(payload.command);
-      } catch {
-        // Ignore malformed command payloads.
-      }
-    };
-
-    const triggerFromCustomEvent = (event: Event) => {
-      const custom = event as CustomEvent<{ command?: string; id?: string }>;
-      const payload = custom.detail;
-      if (!payload?.command || !payload?.id || handledCommandRef.current === payload.id) {
-        return;
-      }
-      handledCommandRef.current = payload.id;
-      void runQuickCommand(payload.command);
-    };
-
-    triggerFromLocation();
-    window.addEventListener("hashchange", triggerFromLocation);
-    window.addEventListener("storage", triggerFromStorage);
-    window.addEventListener("asset-eval-command", triggerFromCustomEvent);
-
-    return () => {
-      window.removeEventListener("hashchange", triggerFromLocation);
-      window.removeEventListener("storage", triggerFromStorage);
-      window.removeEventListener("asset-eval-command", triggerFromCustomEvent);
-    };
-  }, [officeState.isReady]);
 
   useEffect(() => {
     let cancelled = false;
@@ -257,68 +206,199 @@ export default function App() {
     };
   }, []);
 
-  const serviceStatus = useMemo(() => {
-    if (serviceState.loading) {
-      return {
-        label: "检测本地服务",
-        detail: "正在连接本机 API"
-      };
-    }
+  useEffect(() => {
+    messageEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [messages, sessionStatus]);
 
-    return {
-      label: serviceState.message,
-      detail: serviceState.detail
-    };
+  const serviceStatusText = useMemo(() => {
+    if (serviceState.loading) {
+      return "正在检测本地服务...";
+    }
+    return serviceState.message;
   }, [serviceState]);
 
+  const appendMessage = (role: "assistant" | "user", content: string) => {
+    setMessages((current) => [
+      ...current,
+      {
+        id: `${role}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        role,
+        content,
+        createdAt: new Date().toLocaleTimeString("zh-CN", { hour12: false })
+      }
+    ]);
+  };
+
+  const appendToolLog = (record: ToolLogRecord) => {
+    setToolLogs((current) => [record, ...current].slice(0, 80));
+  };
+
+  const sendAgentMessage = async (messageText: string, isRetry = false) => {
+    const text = messageText.trim();
+    if (!text || sessionStatus === "sending") {
+      return;
+    }
+
+    if (!isRetry) {
+      appendMessage("user", text);
+      setDraft("");
+    } else {
+      appendMessage("assistant", "正在重试上一条消息...");
+    }
+
+    setSessionStatus("sending");
+    setRecentError("");
+
+    if (!serviceState.ok) {
+      setSessionStatus("error");
+      setRecentError(LOCAL_SERVICE_HINT);
+      setLastFailedMessage(text);
+      appendMessage("assistant", LOCAL_SERVICE_HINT);
+      appendToolLog({
+        id: `tool-${Date.now()}-service-error`,
+        at: new Date().toLocaleTimeString("zh-CN", { hour12: false }),
+        tool: "api.agent.message",
+        status: "error",
+        summary: "本地服务未连接，消息未发送"
+      });
+      return;
+    }
+
+    try {
+      const response = await mockSendMessage({
+        sessionId: sessionIdRef.current,
+        message: text,
+        model,
+        agent,
+        context: {
+          host: officeState.host,
+          platform: officeState.platform
+        }
+      });
+
+      appendMessage("assistant", response.reply);
+      response.toolLogs.forEach((record) => appendToolLog(record));
+      setSessionStatus("success");
+      setLastFailedMessage(null);
+    } catch (error) {
+      const reason = normalizeErrorMessage(error);
+      setSessionStatus("error");
+      setRecentError(reason);
+      setLastFailedMessage(text);
+      appendMessage("assistant", reason);
+      appendToolLog({
+        id: `tool-${Date.now()}-message-error`,
+        at: new Date().toLocaleTimeString("zh-CN", { hour12: false }),
+        tool: "api.agent.message",
+        status: "error",
+        summary: "mock 请求失败，等待重试"
+      });
+    }
+  };
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    void sendAgentMessage(draft);
+  };
+
+  const handleInputKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      if (draft.trim() && sessionStatus !== "sending") {
+        void sendAgentMessage(draft);
+      }
+    }
+  };
+
   return (
-    <main className="shell">
-      <header className="hero">
+    <main className="agent-root">
+      <header className="session-status-panel">
         <div>
-          <p className="eyebrow">Asset Evaluation Assistant</p>
-          <h1>资产评估助手</h1>
-          <p className="summary">
-            本地侧载 Office 插件 v0。当前版本用于验证 Word/Excel 任务窗格、本地服务、宿主诊断和基础功能入口。
+          <p className="status-eyebrow">Asset Evaluation Assistant</p>
+          <h1>Agent 对话面板</h1>
+          <p className="status-meta">
+            会话状态：
+            <span className={`status-chip status-${sessionStatus}`}>{STATUS_LABELS[sessionStatus]}</span>
+            <span className="status-divider">|</span>
+            服务：{serviceStatusText}
           </p>
+        </div>
+        <div className="status-detail">
+          {sessionStatus === "error" && recentError ? (
+            <p className="error-text">最近错误：{recentError}</p>
+          ) : (
+            <p className="hint-text">提示：输入“模拟失败”可验证失败重试流程。</p>
+          )}
         </div>
       </header>
 
-      <section className="status-grid" aria-label="插件状态">
-        <article className="panel">
-          <h2>宿主环境</h2>
-          <dl className="kv">
-            <div>
-              <dt>连接状态</dt>
-              <dd>{officeState.isReady ? "已初始化" : "等待中"}</dd>
-            </div>
-            <div>
-              <dt>宿主应用</dt>
-              <dd>{officeState.host}</dd>
-            </div>
-            <div>
-              <dt>运行平台</dt>
-              <dd>{officeState.platform}</dd>
-            </div>
-          </dl>
-        </article>
-
-        <article className="panel">
-          <h2>服务状态</h2>
-          <div className={`service-card ${serviceState.ok ? "service-ok" : "service-warn"}`}>
-            <strong>{serviceStatus.label}</strong>
-            <p>{serviceStatus.detail}</p>
+      <section className="panel-layout" aria-label="Agent 面板主体">
+        <article className="chat-panel">
+          <div className="message-stream" aria-label="消息列表">
+            {messages.map((message) => (
+              <article key={message.id} className={`message-row ${message.role}`}>
+                <div className="message-role">{message.role === "user" ? "你" : "助手"}</div>
+                <p>{message.content}</p>
+                <time>{message.createdAt}</time>
+              </article>
+            ))}
+            {sessionStatus === "sending" ? (
+              <article className="message-row assistant sending">
+                <div className="message-role">助手</div>
+                <p>正在生成回复...</p>
+              </article>
+            ) : null}
+            <div ref={messageEndRef} />
           </div>
+
+          <form className="composer" onSubmit={handleSubmit}>
+            <textarea
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              onKeyDown={handleInputKeyDown}
+              rows={3}
+              placeholder="请先选择数据区域，然后告诉我你的需求"
+              disabled={sessionStatus === "sending"}
+            />
+            <div className="composer-footer">
+              <span className="host-meta">
+                宿主：{officeState.host} / {officeState.platform} / {officeState.isReady ? "已就绪" : "初始化中"}
+              </span>
+              <div className="composer-actions">
+                <button
+                  type="button"
+                  className="retry-btn"
+                  onClick={() => (lastFailedMessage ? void sendAgentMessage(lastFailedMessage, true) : undefined)}
+                  disabled={sessionStatus === "sending" || !lastFailedMessage}
+                >
+                  重试发送
+                </button>
+                <button type="submit" className="send-btn" disabled={sessionStatus === "sending" || !draft.trim()}>
+                  {sessionStatus === "sending" ? "发送中..." : "发送"}
+                </button>
+              </div>
+            </div>
+          </form>
         </article>
-      </section>
 
-      <HostDiagnostics />
-
-      <section className="panel" aria-label="资产评估功能">
-        <div className="section-head">
-          <h2>功能导航</h2>
-          <span className="badge">v0 骨架</span>
-        </div>
-        <FeatureGrid />
+        <aside className="log-panel">
+          <details open>
+            <summary>工具日志（Mock，可替换 API 返回）</summary>
+            <div className="tool-log-list">
+              {toolLogs.length === 0 ? <p className="tool-log-empty">暂时没有工具调用记录。</p> : null}
+              {toolLogs.map((log) => (
+                <article key={log.id} className="tool-log-item">
+                  <div className="tool-log-head">
+                    <span className="tool-log-time">{log.at}</span>
+                    <span className={`tool-log-status status-${log.status}`}>{log.status}</span>
+                  </div>
+                  <p className="tool-log-tool">{log.tool}</p>
+                  <p className="tool-log-summary">{log.summary}</p>
+                </article>
+              ))}
+            </div>
+          </details>
+        </aside>
       </section>
     </main>
   );
