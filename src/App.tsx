@@ -1,4 +1,6 @@
 import { FormEvent, KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
+import { getAgentErrorMessage, postAgentMessage } from "./components/agentApi";
+import type { AgentChatMessage, AgentSessionStatus, AgentToolLog } from "./components/agentTypes";
 
 type OfficeHostState = {
   isReady: boolean;
@@ -13,46 +15,9 @@ type ServiceState = {
   detail: string;
 };
 
-type SessionStatus = "idle" | "sending" | "success" | "error";
-type ToolLogStatus = "success" | "error" | "running";
-
-type ChatMessage = {
-  id: string;
-  role: "assistant" | "user";
-  content: string;
-  createdAt: string;
-};
-
-type ToolLogRecord = {
-  id: string;
-  at: string;
-  tool: string;
-  status: ToolLogStatus;
-  summary: string;
-};
-
-type AgentMessageRequest = {
-  sessionId: string;
-  message: string;
-  model: string;
-  agent: string;
-  context: {
-    host: string;
-    platform: string;
-  };
-};
-
-type AgentMessageResponse = {
-  sessionId: string;
-  status: "success";
-  reply: string;
-  toolLogs: ToolLogRecord[];
-  createdAt: string;
-};
-
 const LOCAL_SERVICE_HINT = "请先启动 npm run service，再重试。";
 const GENERIC_ERROR_HINT = "消息发送失败，请点击“重试发送”。";
-const STATUS_LABELS: Record<SessionStatus, string> = {
+const STATUS_LABELS: Record<AgentSessionStatus, string> = {
   idle: "空闲",
   sending: "发送中",
   success: "成功",
@@ -81,56 +46,6 @@ function normalizeErrorMessage(input: unknown): string {
   return GENERIC_ERROR_HINT;
 }
 
-const wait = (ms: number) =>
-  new Promise<void>((resolve) => {
-    window.setTimeout(resolve, ms);
-  });
-
-async function mockSendMessage(payload: AgentMessageRequest): Promise<AgentMessageResponse> {
-  await wait(520);
-
-  if (payload.message.includes("模拟失败")) {
-    throw new Error("MOCK_FAILED");
-  }
-
-  const now = new Date();
-  const time = now.toLocaleTimeString("zh-CN", { hour12: false });
-  const toolLogs: ToolLogRecord[] = [
-    {
-      id: `tool-${Date.now()}-ctx`,
-      at: time,
-      tool: "context.read",
-      status: "success",
-      summary: `已读取宿主上下文：${payload.context.host}/${payload.context.platform}`
-    },
-    {
-      id: `tool-${Date.now()}-compose`,
-      at: time,
-      tool: "agent.compose",
-      status: "success",
-      summary: `已完成 mock 响应生成（模型：${payload.model}）`
-    }
-  ];
-
-  if (payload.message.includes("扫描")) {
-    toolLogs.push({
-      id: `tool-${Date.now()}-scan`,
-      at: time,
-      tool: "project.scan.preview",
-      status: "success",
-      summary: "已模拟扫描结果：3 个文件样例"
-    });
-  }
-
-  return {
-    sessionId: payload.sessionId,
-    status: "success",
-    reply: `已收到：${payload.message}\n（mock）我会继续按“资产评估助手”流程处理下一步。`,
-    toolLogs,
-    createdAt: now.toISOString()
-  };
-}
-
 export default function App() {
   const sessionIdRef = useRef(`session-${Date.now()}`);
   const messageEndRef = useRef<HTMLDivElement | null>(null);
@@ -142,14 +57,14 @@ export default function App() {
     message: "检测本地服务",
     detail: "正在连接 /api/health"
   });
-  const [sessionStatus, setSessionStatus] = useState<SessionStatus>("idle");
+  const [sessionStatus, setSessionStatus] = useState<AgentSessionStatus>("idle");
   const [recentError, setRecentError] = useState<string>("");
   const [model] = useState("mock-agent-v1");
   const [agent] = useState("asset-eval-assistant");
   const [draft, setDraft] = useState("");
   const [lastFailedMessage, setLastFailedMessage] = useState<string | null>(null);
-  const [toolLogs, setToolLogs] = useState<ToolLogRecord[]>([]);
-  const [messages, setMessages] = useState<ChatMessage[]>([
+  const [toolLogs, setToolLogs] = useState<AgentToolLog[]>([]);
+  const [messages, setMessages] = useState<AgentChatMessage[]>([
     {
       id: "welcome",
       role: "assistant",
@@ -229,7 +144,7 @@ export default function App() {
     ]);
   };
 
-  const appendToolLog = (record: ToolLogRecord) => {
+  const appendToolLog = (record: AgentToolLog) => {
     setToolLogs((current) => [record, ...current].slice(0, 80));
   };
 
@@ -265,7 +180,7 @@ export default function App() {
     }
 
     try {
-      const response = await mockSendMessage({
+      const response = await postAgentMessage({
         sessionId: sessionIdRef.current,
         message: text,
         model,
@@ -281,18 +196,11 @@ export default function App() {
       setSessionStatus("success");
       setLastFailedMessage(null);
     } catch (error) {
-      const reason = normalizeErrorMessage(error);
+      const reason = getAgentErrorMessage(error);
       setSessionStatus("error");
       setRecentError(reason);
       setLastFailedMessage(text);
       appendMessage("assistant", reason);
-      appendToolLog({
-        id: `tool-${Date.now()}-message-error`,
-        at: new Date().toLocaleTimeString("zh-CN", { hour12: false }),
-        tool: "api.agent.message",
-        status: "error",
-        summary: "mock 请求失败，等待重试"
-      });
     }
   };
 
