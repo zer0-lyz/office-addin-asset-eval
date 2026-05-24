@@ -147,6 +147,28 @@
         "npm run build 通过"
       ],
       "next_action": "主线合并后补一次 Word 宿主同构回归"
+    },
+    {
+      "node_id": "N-20260524-007",
+      "title": "AI Agent 插件总目标与并行路线登记",
+      "workstream": "WS0",
+      "owner": "本窗口",
+      "status": "已完成",
+      "started_at": "2026-05-24 13:05",
+      "finished_at": "2026-05-24 13:15",
+      "acceptance": "项目层级明确 Sally 类 AI agent 插件目标，并拆分为 UI/API/Word 三条并行支线",
+      "artifacts": [
+        "project-management/ai-agent-plugin-roadmap.md",
+        "project-management/status.json",
+        "project-management/progress-board.md",
+        ".gitignore"
+      ],
+      "evidence": [
+        "新增 AI Agent 插件开发路线文档",
+        "status.json 新增 WS6/WS7/WS8",
+        ".worktrees/ 已加入 .gitignore"
+      ],
+      "next_action": "派生 ws-ui/ws-api/ws-word 支线分别实现 agent UI、agent API、Word 工具桥接"
     }
   ]
 }

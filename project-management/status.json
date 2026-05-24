@@ -145,21 +145,79 @@
       "blockers": [
         "继续验证 Word 宿主"
       ]
+    },
+    {
+      "id": "WS6",
+      "name": "Agent 任务窗格 UI",
+      "owner": "支线 / ws-ui",
+      "model": "待派生",
+      "status": "未开始",
+      "write_scope": [
+        "src/App.tsx",
+        "src/components/**",
+        "src/styles.css",
+        "project-management/**"
+      ],
+      "acceptance": "右侧任务窗格具备 agent 对话、消息状态、工具日志和错误引导骨架",
+      "deliverables": [
+        "Agent 对话 UI",
+        "工具调用日志 UI",
+        "用户确认状态 UI"
+      ],
+      "blockers": []
+    },
+    {
+      "id": "WS7",
+      "name": "Agent 本地服务 API",
+      "owner": "支线 / ws-api",
+      "model": "待派生",
+      "status": "未开始",
+      "write_scope": [
+        "local-service/**",
+        "project-management/**"
+      ],
+      "acceptance": "本地服务提供 agent session/message mock 流程，并能调用现有资料扫描能力",
+      "deliverables": [
+        "/api/agent/session",
+        "/api/agent/message",
+        "工具注册表雏形"
+      ],
+      "blockers": []
+    },
+    {
+      "id": "WS8",
+      "name": "Word/Office Agent 工具桥接",
+      "owner": "支线 / ws-word",
+      "model": "待派生",
+      "status": "未开始",
+      "write_scope": [
+        "manifest*.xml",
+        "src/office/**",
+        "src/components/**",
+        "project-management/**"
+      ],
+      "acceptance": "Word 宿主完成同构验收，agent 可调用 Word 插入与宿主上下文工具",
+      "deliverables": [
+        "Word 宿主回归记录",
+        "Word 插入工具",
+        "双宿主 agent 工具边界"
+      ],
+      "blockers": []
     }
   ],
   "current_focus": {
     "resume_automation_id": "resume-office-plugin",
     "resume_time_local": "03:00",
     "priority_goals": [
-      "Word 端执行同样的顶栏命令回归测试",
-      "Word 端确认不弹开发者窗口",
-      "按节点台账机制持续记录每个小成果状态"
+      "开发一个类似 Sally 的 Office AI agent 插件",
+      "先跑通 agent mock 会话闭环",
+      "按 ws-ui/ws-api/ws-word 三条支线并行推进"
     ]
   },
   "node_tracking": {
     "enabled": true,
     "ledger": "project-management/node-state-ledger.json",
     "rules": "project-management/node-state-rules.md",
-    "last_recorded_node": "N-20260524-006"
+    "last_recorded_node": "N-20260524-007"
   }
 }
