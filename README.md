@@ -19,6 +19,28 @@
 
 默认任务窗格地址为 `https://localhost:3000/index.html`。
 
+## 稳定模式（推荐）
+
+为减少“加载项错误 / 按钮无反馈 / 端口没启动”反复问题，推荐使用稳定模式：
+
+```bash
+npm run dev:stable
+```
+
+常用命令：
+
+```bash
+npm run dev:stable:status
+npm run dev:stable:stop
+npm run dev:stable:restart
+```
+
+说明：
+- `dev:stable` 会自动拉起并检查 `https://localhost:3000` 与 `http://127.0.0.1:8789`。
+- 若端口已有可用进程会直接复用，不重复启动。
+- 运行日志输出到 `.dev-runtime/dev.log` 与 `.dev-runtime/service.log`。
+- Excel 侧载优先使用 [manifest.local.xml](/Users/zer0y/Library/CloudStorage/OneDrive-个人/共享/Codex/office 插件开发/manifest.local.xml)。
+
 ## 侧载与校验
 
 - 校验 manifest：

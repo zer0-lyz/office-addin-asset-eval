@@ -9,7 +9,9 @@ dist/
 # Local caches
 .npm-cache-install/
 .npm-cache-manifest/
+.npm-cache/
 .worktrees/
+.dev-runtime/
 
 # Build artifacts
 tsconfig.tsbuildinfo

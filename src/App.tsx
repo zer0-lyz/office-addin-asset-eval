@@ -1,4 +1,5 @@
 import { FormEvent, KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
+import { executeRibbonCommand, isCommandName, normalizeErrorMessage as normalizeRibbonError } from "./ribbon/command-core";
 
 type OfficeHostState = {
   isReady: boolean;
@@ -52,6 +53,8 @@ type AgentMessageResponse = {
 
 const LOCAL_SERVICE_HINT = "请先启动 npm run service，再重试。";
 const GENERIC_ERROR_HINT = "消息发送失败，请点击“重试发送”。";
+const RIBBON_FEEDBACK_KEY = "asset-eval-ribbon-feedback";
+const RIBBON_CMD_KEY = "asset-eval-ribbon-cmd-seen";
 const STATUS_LABELS: Record<SessionStatus, string> = {
   idle: "空闲",
   sending: "发送中",
@@ -134,6 +137,7 @@ async function mockSendMessage(payload: AgentMessageRequest): Promise<AgentMessa
 export default function App() {
   const sessionIdRef = useRef(`session-${Date.now()}`);
   const messageEndRef = useRef<HTMLDivElement | null>(null);
+  const handledCmdRef = useRef<string>("");
 
   const [officeState, setOfficeState] = useState<OfficeHostState>(defaultHostState);
   const [serviceState, setServiceState] = useState<ServiceState>({
@@ -149,6 +153,7 @@ export default function App() {
   const [draft, setDraft] = useState("");
   const [lastFailedMessage, setLastFailedMessage] = useState<string | null>(null);
   const [toolLogs, setToolLogs] = useState<ToolLogRecord[]>([]);
+  const [lastRibbonFeedback, setLastRibbonFeedback] = useState<string>("暂未收到功能区动作反馈。");
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: "welcome",
@@ -210,6 +215,39 @@ export default function App() {
     messageEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages, sessionStatus]);
 
+  useEffect(() => {
+    const readFeedback = (raw: string | null) => {
+      if (!raw) return;
+      try {
+        const payload = JSON.parse(raw) as {
+          at?: string;
+          command?: string;
+          status?: "ok" | "error";
+          detail?: string;
+        };
+        const at = payload.at ?? "--:--:--";
+        const command = payload.command ?? "unknown";
+        const status = payload.status === "error" ? "失败" : "成功";
+        const detail = payload.detail ?? "";
+        setLastRibbonFeedback(`${at} | ${command} | ${status}${detail ? ` | ${detail}` : ""}`);
+      } catch {
+        // Ignore malformed payloads.
+      }
+    };
+
+    readFeedback(window.localStorage.getItem(RIBBON_FEEDBACK_KEY));
+
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== RIBBON_FEEDBACK_KEY) return;
+      readFeedback(event.newValue);
+    };
+
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
+
   const serviceStatusText = useMemo(() => {
     if (serviceState.loading) {
       return "正在检测本地服务...";
@@ -232,6 +270,66 @@ export default function App() {
   const appendToolLog = (record: ToolLogRecord) => {
     setToolLogs((current) => [record, ...current].slice(0, 80));
   };
+
+  const runRibbonCmdFromTaskpane = async (cmd: string) => {
+    if (!isCommandName(cmd)) {
+      return;
+    }
+    const at = new Date().toLocaleTimeString("zh-CN", { hour12: false });
+    appendToolLog({
+      id: `tool-${Date.now()}-cmd-start`,
+      at,
+      tool: `ribbon.${cmd}`,
+      status: "running",
+      summary: "收到功能区命令，开始执行"
+    });
+
+    try {
+      const resultText = await executeRibbonCommand(cmd);
+      appendMessage("assistant", `已执行功能区命令：${cmd}`);
+      appendToolLog({
+        id: `tool-${Date.now()}-cmd-ok`,
+        at: new Date().toLocaleTimeString("zh-CN", { hour12: false }),
+        tool: `ribbon.${cmd}`,
+        status: "success",
+        summary: resultText
+      });
+    } catch (error) {
+      const reason = normalizeRibbonError(error);
+      appendMessage("assistant", `功能区命令执行失败：${reason}`);
+      appendToolLog({
+        id: `tool-${Date.now()}-cmd-fail`,
+        at: new Date().toLocaleTimeString("zh-CN", { hour12: false }),
+        tool: `ribbon.${cmd}`,
+        status: "error",
+        summary: reason
+      });
+    }
+  };
+
+  useEffect(() => {
+    const readCmd = () => {
+      const fromSearch = new URLSearchParams(window.location.search).get("cmd");
+      const fromHash = new URLSearchParams(window.location.hash.replace(/^#/, "")).get("cmd");
+      return fromSearch ?? fromHash;
+    };
+
+    const trigger = () => {
+      const cmd = readCmd();
+      if (!cmd) return;
+      const dedupe = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      if (handledCmdRef.current === dedupe) return;
+      handledCmdRef.current = dedupe;
+      window.sessionStorage.setItem(RIBBON_CMD_KEY, dedupe);
+      void runRibbonCmdFromTaskpane(cmd);
+    };
+
+    trigger();
+    window.addEventListener("hashchange", trigger);
+    return () => {
+      window.removeEventListener("hashchange", trigger);
+    };
+  }, []);
 
   const sendAgentMessage = async (messageText: string, isRetry = false) => {
     const text = messageText.trim();
@@ -329,6 +427,7 @@ export default function App() {
           ) : (
             <p className="hint-text">提示：输入“模拟失败”可验证失败重试流程。</p>
           )}
+          <p className="hint-text">功能区最近动作：{lastRibbonFeedback}</p>
         </div>
       </header>
 

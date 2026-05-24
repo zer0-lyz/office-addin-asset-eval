@@ -236,3 +236,19 @@ gantt
   - `npx office-addin-manifest validate manifest.local.xml` 通过。
 - 当前状态：已完成代码修复并生成新版本戳 `v=20260524170831`，用户实机确认可用。
 - 收口动作：已关闭 Office 开发者弹窗开关（`OfficeWebAddinDeveloperExtras=0`，Excel/Word），避免命令执行时反复拉起“开发者窗口”。
+
+### 2026-05-24 开发态稳定模式脚本（N-20260524-012）
+
+- 背景：开发期频繁出现“加载项错误 / 无反馈”主要来自 `3000/8789` 未同时就绪、进程被终端关闭、或重复启动后状态不清。
+- 新增一体化脚本：`project-management/dev-stable.sh`（`start/status/stop/restart`）。
+- 新增 npm 入口：
+  - `npm run dev:stable`
+  - `npm run dev:stable:status`
+  - `npm run dev:stable:stop`
+  - `npm run dev:stable:restart`
+- 机制：
+  - 自动检查并拉起 `https://localhost:3000` 与 `http://127.0.0.1:8789`。
+  - 若端口已有可用进程则复用，不重复启动。
+  - 输出运行状态与日志路径（`.dev-runtime/dev.log`、`.dev-runtime/service.log`）。
+  - 支持遗留端口进程清理，减少“看起来启动了但实际没连上”的状态错觉。
+- 文档：README 已补“稳定模式（推荐）”章节，后续默认以 `npm run dev:stable` 作为开发启动方式。

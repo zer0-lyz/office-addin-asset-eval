@@ -269,6 +269,31 @@
         "开发者弹窗开关已关闭：OfficeWebAddinDeveloperExtras=0（Excel/Word）"
       ],
       "next_action": "进入主线集成与 Word 同构验收"
+    },
+    {
+      "node_id": "N-20260524-012",
+      "title": "开发态稳定模式脚本（dev/service 一键拉起）",
+      "workstream": "WS0/WS6",
+      "owner": "main",
+      "status": "已完成",
+      "started_at": "2026-05-24 21:48",
+      "finished_at": "2026-05-24 21:56",
+      "acceptance": "提供一键启动、状态检查、停止与重启能力，降低 Excel 侧载反复报错概率",
+      "artifacts": [
+        "project-management/dev-stable.sh",
+        "package.json",
+        "README.md",
+        ".gitignore",
+        "project-management/node-state-ledger.json",
+        "project-management/progress-board.md"
+      ],
+      "evidence": [
+        "新增 npm run dev:stable / dev:stable:status / dev:stable:stop / dev:stable:restart",
+        "脚本自动检查并拉起 https://localhost:3000 与 http://127.0.0.1:8789",
+        "脚本输出运行状态与日志路径，支持端口复用与遗留进程清理",
+        "已补充 README 稳定模式说明"
+      ],
+      "next_action": "主线持续采用稳定模式启动，减少手工漏启进程导致的加载项错误"
     }
   ]
 }
