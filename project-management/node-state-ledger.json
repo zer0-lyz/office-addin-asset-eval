@@ -190,6 +190,31 @@
         "新分支基于 main@e63efcf 创建"
       ],
       "next_action": "在该支线实现 Excel 优先的 agent 对话面板 UI 骨架"
+    },
+    {
+      "node_id": "N-20260524-009",
+      "title": "Excel Ribbon Agent 快捷动作稳定化",
+      "workstream": "WS6/WS5",
+      "owner": "ws-excel-agent-panel",
+      "status": "已完成",
+      "started_at": "2026-05-24 13:32",
+      "finished_at": "2026-05-24 13:45",
+      "acceptance": "Excel 顶栏提供 4 个可见 Agent 快捷动作，命令执行可直接回写选区，且不依赖右侧面板先运行",
+      "artifacts": [
+        "manifest.xml",
+        "manifest.local.xml",
+        "src/commands.ts",
+        "project-management/node-state-ledger.json",
+        "project-management/progress-board.md"
+      ],
+      "evidence": [
+        "FunctionFile 切换到 Taskpane.Commands.Url",
+        "Excel 快捷动作改为 健康检查/资料扫描/执行摘要/写入结果 四个按钮",
+        "命令执行链路下沉到 commands.ts，失败提示中文化并含本地服务引导",
+        "npm run build 通过",
+        "npm run validate:manifest 通过"
+      ],
+      "next_action": "主线实机确认 Mac Excel 下命令触发时不再出现开发者窗口，并评估 Word 端同构策略"
     }
   ]
 }

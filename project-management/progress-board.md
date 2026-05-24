@@ -205,3 +205,11 @@ gantt
 - 已新增独立 worktree 分支：`ws-excel-agent-panel`。
 - 目录：`.worktrees/ws-excel-agent-panel`。
 - 用途：只负责 Excel 优先的 Agent 对话面板开发与验收。
+
+### 2026-05-24 Excel Ribbon Agent 快捷动作（ws-excel-agent-panel）
+
+- 入口结构：保留 `打开助手`，并在 Excel 组新增 4 个可见按钮：`健康检查`、`资料扫描`、`执行摘要`、`写入结果`。
+- 运行时修正：`FunctionFile` 切到 `Taskpane.Commands.Url`，命令从 `commands.html` 运行，不依赖任务窗格先启动。
+- 命令执行：`src/commands.ts` 直接执行并写回当前选区；支持本地服务健康检查、资料扫描、扫描摘要、结果打点。
+- 稳定性：命令失败文案中文化；本地服务未启动时统一提示“请先启动本地服务（npm run service），再重试。”
+- 校验：`npm run build` 通过；`npm run validate:manifest` 通过。
