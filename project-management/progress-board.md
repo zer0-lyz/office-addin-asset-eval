@@ -213,3 +213,10 @@ gantt
 - 命令执行：`src/commands.ts` 直接执行并写回当前选区；支持本地服务健康检查、资料扫描、扫描摘要、结果打点。
 - 稳定性：命令失败文案中文化；本地服务未启动时统一提示“请先启动本地服务（npm run service），再重试。”
 - 校验：`npm run build` 通过；`npm run validate:manifest` 通过。
+
+### 2026-05-24 Excel 重载流程固化
+
+- 新增一键脚本：`project-management/reload-excel-addin.sh`。
+- 新增操作手册：`project-management/excel-reload-runbook.md`。
+- 脚本能力：自动刷新 `v=` 版本戳、自动自增 manifest 版本、执行 `build + manifest` 双校验。
+- 本次实跑结果：版本戳已更新为 `v=20260524140532`，构建与双清单校验全部通过。

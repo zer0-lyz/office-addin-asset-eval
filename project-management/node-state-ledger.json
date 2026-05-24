@@ -215,6 +215,30 @@
         "npm run validate:manifest 通过"
       ],
       "next_action": "主线实机确认 Mac Excel 下命令触发时不再出现开发者窗口，并评估 Word 端同构策略"
+    },
+    {
+      "node_id": "N-20260524-010",
+      "title": "Excel 侧载重载流程固化并执行",
+      "workstream": "WS0/WS6",
+      "owner": "ws-excel-agent-panel",
+      "status": "已完成",
+      "started_at": "2026-05-24 14:04",
+      "finished_at": "2026-05-24 14:06",
+      "acceptance": "形成可复用的一键重载脚本并完成实跑，输出明确的 Excel 手动收口步骤",
+      "artifacts": [
+        "project-management/reload-excel-addin.sh",
+        "project-management/excel-reload-runbook.md",
+        "manifest.xml",
+        "manifest.local.xml"
+      ],
+      "evidence": [
+        "脚本已执行：版本戳刷新为 v=20260524140532",
+        "manifest Version 自动自增",
+        "npm run build 通过",
+        "npm run validate:manifest 通过",
+        "manifest.local.xml 校验通过"
+      ],
+      "next_action": "用户侧执行 Excel 完全退出 + 删除旧侧载项 + 重新侧载 manifest.local.xml"
     }
   ]
 }
