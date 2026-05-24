@@ -5,7 +5,8 @@ export type CommandName =
   | "scan-preview"
   | "stamp"
   | "stamp-iso"
-  | "word-stamp";
+  | "word-stamp"
+  | "word-table-format";
 
 export const LOCAL_SERVICE_HINT = "请先启动本地服务（npm run service），再重试。";
 const API_BASE = "https://localhost:3000";
@@ -17,7 +18,8 @@ const COMMAND_SET = new Set<CommandName>([
   "scan-preview",
   "stamp",
   "stamp-iso",
-  "word-stamp"
+  "word-stamp",
+  "word-table-format"
 ]);
 
 export function isCommandName(value: string): value is CommandName {
@@ -71,6 +73,90 @@ async function requestJson(path: string, init?: RequestInit): Promise<{ response
     payload = null;
   }
   return { response, payload };
+}
+
+function normalizeFailureDetail(error: unknown): string {
+  const text = error instanceof Error ? error.message : String(error ?? "未知错误");
+  return text.replace(/\s+/g, " ").trim() || "未知错误";
+}
+
+async function applyWordTableFormat(): Promise<string> {
+  if (typeof Word === "undefined") {
+    return "当前宿主不是 Word，未执行表格统一设置。";
+  }
+
+  const summary = await Word.run(async (context) => {
+    const tables = context.document.body.tables;
+    tables.load("items");
+    await context.sync();
+
+    const total = tables.items.length;
+    let success = 0;
+    let failed = 0;
+    const failures: string[] = [];
+
+    for (let index = 0; index < tables.items.length; index += 1) {
+      const table = tables.items[index];
+      try {
+        const range = table.getRange();
+        range.font.name = "Calibri";
+        (range.font as any).nameFarEast = "等线";
+        range.font.size = 10.5;
+        const rangeAny = range as any;
+        if (rangeAny.paragraphFormat) {
+          rangeAny.paragraphFormat.alignment = "Left";
+          rangeAny.paragraphFormat.lineSpacing = 16;
+          rangeAny.paragraphFormat.spaceBefore = 0;
+          rangeAny.paragraphFormat.spaceAfter = 0;
+        }
+
+        table.setCellPadding("Top", 4);
+        table.setCellPadding("Bottom", 4);
+        table.setCellPadding("Left", 4);
+        table.setCellPadding("Right", 4);
+
+        const borderLocations: Array<
+          "Top" | "Left" | "Bottom" | "Right" | "InsideHorizontal" | "InsideVertical"
+        > = ["Top", "Left", "Bottom", "Right", "InsideHorizontal", "InsideVertical"];
+        borderLocations.forEach((location) => {
+          const border = table.getBorder(location);
+          border.type = "Single";
+          border.width = 0.75;
+          border.color = "#808080";
+        });
+
+        const firstRow = table.rows.getFirstOrNullObject();
+        firstRow.load("isNullObject");
+        await context.sync();
+
+        if (!firstRow.isNullObject) {
+          const firstRowAny = firstRow as any;
+          if (typeof firstRowAny.getRange === "function") {
+            const firstRowRange = firstRowAny.getRange();
+            firstRowRange.font.bold = true;
+            firstRowRange.shadingColor = "#F2F2F2";
+          } else if (firstRowAny.font) {
+            firstRowAny.font.bold = true;
+          }
+          await context.sync();
+        }
+
+        success += 1;
+      } catch (error) {
+        failed += 1;
+        failures.push(`第 ${index + 1} 张表：${normalizeFailureDetail(error)}`);
+      }
+    }
+
+    const topFailures = failures.slice(0, 3);
+    if (topFailures.length > 0) {
+      return `表格统一设置完成：总计 ${total}，成功 ${success}，失败 ${failed}。失败示例：${topFailures.join("；")}`;
+    }
+    return `表格统一设置完成：总计 ${total}，成功 ${success}，失败 ${failed}。`;
+  });
+
+  await writeSelectedText(summary);
+  return summary;
 }
 
 export async function executeRibbonCommand(command: CommandName): Promise<string> {
@@ -136,8 +222,11 @@ export async function executeRibbonCommand(command: CommandName): Promise<string
     return text;
   }
 
+  if (command === "word-table-format") {
+    return applyWordTableFormat();
+  }
+
   const text = `资产评估助手测试标记: ${new Date().toLocaleString()}`;
   await writeSelectedText(text);
   return text;
 }
-

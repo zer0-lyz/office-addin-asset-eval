@@ -75,6 +75,10 @@ async function insertWordStampFromRibbon(event: RibbonEvent): Promise<void> {
   await runRibbonCommand("word-stamp", event);
 }
 
+async function applyWordTableFormatFromRibbon(event: RibbonEvent): Promise<void> {
+  await runRibbonCommand("word-table-format", event);
+}
+
 Office.onReady(() => {
   Office.actions.associate("runHealthCheckFromRibbon", runHealthCheckFromRibbon);
   Office.actions.associate("runHealthCheckVerboseFromRibbon", runHealthCheckVerboseFromRibbon);
@@ -83,4 +87,5 @@ Office.onReady(() => {
   Office.actions.associate("writeExcelStampFromRibbon", writeExcelStampFromRibbon);
   Office.actions.associate("writeExcelIsoStampFromRibbon", writeExcelIsoStampFromRibbon);
   Office.actions.associate("insertWordStampFromRibbon", insertWordStampFromRibbon);
+  Office.actions.associate("applyWordTableFormatFromRibbon", applyWordTableFormatFromRibbon);
 });

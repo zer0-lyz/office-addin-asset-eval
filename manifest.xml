@@ -5,13 +5,13 @@
   xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
   xsi:type="TaskPaneApp">
   <Id>1c92cf38-af35-44d8-9de2-4f2713d2ce79</Id>
-  <Version>1.0.8.10</Version>
+  <Version>1.0.8.11</Version>
   <ProviderName>Zer0y</ProviderName>
   <DefaultLocale>zh-CN</DefaultLocale>
   <DisplayName DefaultValue="资产评估助手" />
   <Description DefaultValue="用于 Word 和 Excel 的资产评估明细表辅助任务窗格。" />
-  <IconUrl DefaultValue="https://localhost:3000/assets/icon-32.png?v=20260524213555" />
-  <HighResolutionIconUrl DefaultValue="https://localhost:3000/assets/icon-80.png?v=20260524213555" />
+  <IconUrl DefaultValue="https://localhost:3000/assets/icon-32.png?v=20260525162000" />
+  <HighResolutionIconUrl DefaultValue="https://localhost:3000/assets/icon-80.png?v=20260525162000" />
   <SupportUrl DefaultValue="https://localhost:3000" />
   <AppDomains>
     <AppDomain>https://localhost:3000</AppDomain>
@@ -26,7 +26,7 @@
     </Sets>
   </Requirements>
   <DefaultSettings>
-    <SourceLocation DefaultValue="https://localhost:3000/index.html?v=20260524213555" />
+    <SourceLocation DefaultValue="https://localhost:3000/index.html?v=20260525162000" />
   </DefaultSettings>
   <Permissions>ReadWriteDocument</Permissions>
   <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
@@ -80,6 +80,21 @@
                   </Icon>
                   <Action xsi:type="ExecuteFunction">
                     <FunctionName>insertWordStampFromRibbon</FunctionName>
+                  </Action>
+                </Control>
+                <Control xsi:type="Button" id="AssetEvaluation.WordTableFormatButton">
+                  <Label resid="WordTableFormat.Label" />
+                  <Supertip>
+                    <Title resid="WordTableFormat.Label" />
+                    <Description resid="WordTableFormat.Description" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.App.16" />
+                    <bt:Image size="32" resid="Icon.App.32" />
+                    <bt:Image size="80" resid="Icon.App.80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>applyWordTableFormatFromRibbon</FunctionName>
                   </Action>
                 </Control>
               </Group>
@@ -196,36 +211,36 @@
     </Hosts>
     <Resources>
       <bt:Images>
-        <bt:Image id="Icon.16" DefaultValue="https://localhost:3000/assets/icon-16.png?v=20260524213555" />
-        <bt:Image id="Icon.32" DefaultValue="https://localhost:3000/assets/icon-32.png?v=20260524213555" />
-        <bt:Image id="Icon.80" DefaultValue="https://localhost:3000/assets/icon-80.png?v=20260524213555" />
-        <bt:Image id="Icon.App.16" DefaultValue="https://localhost:3000/assets/icon-app-16.png?v=20260524213555" />
-        <bt:Image id="Icon.App.32" DefaultValue="https://localhost:3000/assets/icon-app-32.png?v=20260524213555" />
-        <bt:Image id="Icon.App.80" DefaultValue="https://localhost:3000/assets/icon-app-80.png?v=20260524213555" />
-        <bt:Image id="Icon.Health.16" DefaultValue="https://localhost:3000/assets/icon-health-16.png?v=20260524213555" />
-        <bt:Image id="Icon.Health.32" DefaultValue="https://localhost:3000/assets/icon-health-32.png?v=20260524213555" />
-        <bt:Image id="Icon.Health.80" DefaultValue="https://localhost:3000/assets/icon-health-80.png?v=20260524213555" />
-        <bt:Image id="Icon.Scan.16" DefaultValue="https://localhost:3000/assets/icon-scan-16.png?v=20260524213555" />
-        <bt:Image id="Icon.Scan.32" DefaultValue="https://localhost:3000/assets/icon-scan-32.png?v=20260524213555" />
-        <bt:Image id="Icon.Scan.80" DefaultValue="https://localhost:3000/assets/icon-scan-80.png?v=20260524213555" />
-        <bt:Image id="Icon.Stamp.16" DefaultValue="https://localhost:3000/assets/icon-stamp-16.png?v=20260524213555" />
-        <bt:Image id="Icon.Stamp.32" DefaultValue="https://localhost:3000/assets/icon-stamp-32.png?v=20260524213555" />
-        <bt:Image id="Icon.Stamp.80" DefaultValue="https://localhost:3000/assets/icon-stamp-80.png?v=20260524213555" />
-        <bt:Image id="Icon.WordStamp.16" DefaultValue="https://localhost:3000/assets/icon-word-stamp-16.png?v=20260524213555" />
-        <bt:Image id="Icon.WordStamp.32" DefaultValue="https://localhost:3000/assets/icon-word-stamp-32.png?v=20260524213555" />
-        <bt:Image id="Icon.WordStamp.80" DefaultValue="https://localhost:3000/assets/icon-word-stamp-80.png?v=20260524213555" />
+        <bt:Image id="Icon.16" DefaultValue="https://localhost:3000/assets/icon-16.png?v=20260525162000" />
+        <bt:Image id="Icon.32" DefaultValue="https://localhost:3000/assets/icon-32.png?v=20260525162000" />
+        <bt:Image id="Icon.80" DefaultValue="https://localhost:3000/assets/icon-80.png?v=20260525162000" />
+        <bt:Image id="Icon.App.16" DefaultValue="https://localhost:3000/assets/icon-app-16.png?v=20260525162000" />
+        <bt:Image id="Icon.App.32" DefaultValue="https://localhost:3000/assets/icon-app-32.png?v=20260525162000" />
+        <bt:Image id="Icon.App.80" DefaultValue="https://localhost:3000/assets/icon-app-80.png?v=20260525162000" />
+        <bt:Image id="Icon.Health.16" DefaultValue="https://localhost:3000/assets/icon-health-16.png?v=20260525162000" />
+        <bt:Image id="Icon.Health.32" DefaultValue="https://localhost:3000/assets/icon-health-32.png?v=20260525162000" />
+        <bt:Image id="Icon.Health.80" DefaultValue="https://localhost:3000/assets/icon-health-80.png?v=20260525162000" />
+        <bt:Image id="Icon.Scan.16" DefaultValue="https://localhost:3000/assets/icon-scan-16.png?v=20260525162000" />
+        <bt:Image id="Icon.Scan.32" DefaultValue="https://localhost:3000/assets/icon-scan-32.png?v=20260525162000" />
+        <bt:Image id="Icon.Scan.80" DefaultValue="https://localhost:3000/assets/icon-scan-80.png?v=20260525162000" />
+        <bt:Image id="Icon.Stamp.16" DefaultValue="https://localhost:3000/assets/icon-stamp-16.png?v=20260525162000" />
+        <bt:Image id="Icon.Stamp.32" DefaultValue="https://localhost:3000/assets/icon-stamp-32.png?v=20260525162000" />
+        <bt:Image id="Icon.Stamp.80" DefaultValue="https://localhost:3000/assets/icon-stamp-80.png?v=20260525162000" />
+        <bt:Image id="Icon.WordStamp.16" DefaultValue="https://localhost:3000/assets/icon-word-stamp-16.png?v=20260525162000" />
+        <bt:Image id="Icon.WordStamp.32" DefaultValue="https://localhost:3000/assets/icon-word-stamp-32.png?v=20260525162000" />
+        <bt:Image id="Icon.WordStamp.80" DefaultValue="https://localhost:3000/assets/icon-word-stamp-80.png?v=20260525162000" />
       </bt:Images>
       <bt:Urls>
         <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://localhost:3000" />
-        <bt:Url id="Taskpane.Commands.Url" DefaultValue="https://localhost:3000/commands.html?v=20260524213555" />
-        <bt:Url id="Taskpane.Url" DefaultValue="https://localhost:3000/index.html?v=20260524213555" />
-        <bt:Url id="Taskpane.Url.Health" DefaultValue="https://localhost:3000/index.html?v=20260524213555&amp;cmd=health" />
-        <bt:Url id="Taskpane.Url.HealthVerbose" DefaultValue="https://localhost:3000/index.html?v=20260524213555&amp;cmd=health-verbose" />
-        <bt:Url id="Taskpane.Url.Scan" DefaultValue="https://localhost:3000/index.html?v=20260524213555&amp;cmd=scan" />
-        <bt:Url id="Taskpane.Url.ScanPreview" DefaultValue="https://localhost:3000/index.html?v=20260524213555&amp;cmd=scan-preview" />
-        <bt:Url id="Taskpane.Url.Stamp" DefaultValue="https://localhost:3000/index.html?v=20260524213555&amp;cmd=stamp" />
-        <bt:Url id="Taskpane.Url.StampIso" DefaultValue="https://localhost:3000/index.html?v=20260524213555&amp;cmd=stamp-iso" />
-        <bt:Url id="Taskpane.Url.WordStamp" DefaultValue="https://localhost:3000/index.html?v=20260524213555&amp;cmd=word-stamp" />
+        <bt:Url id="Taskpane.Commands.Url" DefaultValue="https://localhost:3000/commands.html?v=20260525162000" />
+        <bt:Url id="Taskpane.Url" DefaultValue="https://localhost:3000/index.html?v=20260525162000" />
+        <bt:Url id="Taskpane.Url.Health" DefaultValue="https://localhost:3000/index.html?v=20260525162000&amp;cmd=health" />
+        <bt:Url id="Taskpane.Url.HealthVerbose" DefaultValue="https://localhost:3000/index.html?v=20260525162000&amp;cmd=health-verbose" />
+        <bt:Url id="Taskpane.Url.Scan" DefaultValue="https://localhost:3000/index.html?v=20260525162000&amp;cmd=scan" />
+        <bt:Url id="Taskpane.Url.ScanPreview" DefaultValue="https://localhost:3000/index.html?v=20260525162000&amp;cmd=scan-preview" />
+        <bt:Url id="Taskpane.Url.Stamp" DefaultValue="https://localhost:3000/index.html?v=20260525162000&amp;cmd=stamp" />
+        <bt:Url id="Taskpane.Url.StampIso" DefaultValue="https://localhost:3000/index.html?v=20260525162000&amp;cmd=stamp-iso" />
+        <bt:Url id="Taskpane.Url.WordStamp" DefaultValue="https://localhost:3000/index.html?v=20260525162000&amp;cmd=word-stamp" />
       </bt:Urls>
       <bt:ShortStrings>
         <bt:String id="GetStarted.Title" DefaultValue="启动资产评估助手" />
@@ -241,6 +256,7 @@
         <bt:String id="ExcelScanMenu.Label" DefaultValue="S 扫描测试" />
         <bt:String id="ExcelWriteMenu.Label" DefaultValue="T 写入测试" />
         <bt:String id="WordInsertStamp.Label" DefaultValue="◆ 插入测试标记" />
+        <bt:String id="WordTableFormat.Label" DefaultValue="◆ 统一表格格式" />
       </bt:ShortStrings>
       <bt:LongStrings>
         <bt:String id="GetStarted.Description" DefaultValue="打开任务窗格，查看资产评估助手的本地侧载界面。" />
@@ -253,6 +269,7 @@
         <bt:String id="ExcelScanMenu.Description" DefaultValue="展开扫描测试二级功能。" />
         <bt:String id="ExcelWriteMenu.Description" DefaultValue="展开写入测试二级功能。" />
         <bt:String id="WordInsertStamp.Description" DefaultValue="在 Word 当前选区插入测试标记。" />
+        <bt:String id="WordTableFormat.Description" DefaultValue="统一当前文档全部表格的字体、段落、边框、内边距和表头样式，并输出结果摘要。" />
       </bt:LongStrings>
     </Resources>
   </VersionOverrides>

@@ -254,6 +254,7 @@ export default function App() {
     }
     return serviceState.message;
   }, [serviceState]);
+  const isWordHost = useMemo(() => /word/i.test(officeState.host), [officeState.host]);
 
   const appendMessage = (role: "assistant" | "user", content: string) => {
     setMessages((current) => [
@@ -427,6 +428,16 @@ export default function App() {
           ) : (
             <p className="hint-text">提示：输入“模拟失败”可验证失败重试流程。</p>
           )}
+          <div className="quick-action-row">
+            <button
+              type="button"
+              className="retry-btn"
+              onClick={() => void runRibbonCmdFromTaskpane("word-table-format")}
+              disabled={!isWordHost || sessionStatus === "sending"}
+            >
+              统一当前文档表格格式
+            </button>
+          </div>
           <p className="hint-text">功能区最近动作：{lastRibbonFeedback}</p>
         </div>
       </header>

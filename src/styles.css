@@ -119,6 +119,10 @@ select {
   font-size: 12px;
 }
 
+.quick-action-row {
+  margin: 6px 0;
+}
+
 .hint-text {
   color: #5c6e85;
 }
