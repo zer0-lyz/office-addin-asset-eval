@@ -9,13 +9,8 @@ type CommandName =
   | "stamp-iso"
   | "word-stamp";
 
-type AnalyzePayload = {
-  fileCount?: number;
-  files?: Array<{ name?: string }>;
-  error?: string;
-};
-
 const LOCAL_SERVICE_HINT = "请先启动本地服务（npm run service），再重试。";
+const API_BASE = "https://localhost:3000";
 
 function normalizeErrorMessage(input: unknown): string {
   const raw = input instanceof Error ? input.message : String(input ?? "");
@@ -28,21 +23,27 @@ function normalizeErrorMessage(input: unknown): string {
   ) {
     return LOCAL_SERVICE_HINT;
   }
-  if (!raw.trim()) {
-    return "未知错误";
-  }
-  return raw;
+  return raw.trim() || "未知错误";
 }
 
-function getApiBase(): string {
-  if (typeof window !== "undefined" && /^https?:\/\//.test(window.location.origin)) {
-    return window.location.origin;
-  }
-  return "https://localhost:3000";
+function getApiUrl(path: string): string {
+  return `${API_BASE}${path}`;
 }
 
 async function writeSelectedText(text: string): Promise<void> {
-  return new Promise<void>((resolve, reject) => {
+  const host = Office.context?.host ? String(Office.context.host) : "";
+  const excelHost = String((Office as any).HostType?.Excel ?? "Excel");
+
+  if (host === "Excel" || host === excelHost) {
+    await Excel.run(async (context) => {
+      const range = context.workbook.getSelectedRange();
+      range.values = [[text]];
+      await context.sync();
+    });
+    return;
+  }
+
+  await new Promise<void>((resolve, reject) => {
     Office.context.document.setSelectedDataAsync(text, (result) => {
       if (result.status === Office.AsyncResultStatus.Succeeded) {
         resolve();
@@ -53,90 +54,86 @@ async function writeSelectedText(text: string): Promise<void> {
   });
 }
 
-async function fetchJson(path: string, init?: RequestInit): Promise<{ ok: boolean; status: number; payload: any }> {
-  const response = await fetch(`${getApiBase()}${path}`, init);
-  let payload: any = {};
+async function requestJson(path: string, init?: RequestInit): Promise<{ response: Response; payload: any }> {
+  const response = await fetch(getApiUrl(path), init);
+  let payload: any = null;
   try {
     payload = await response.json();
   } catch {
-    payload = {};
+    payload = null;
   }
-  return { ok: response.ok, status: response.status, payload };
+  return { response, payload };
 }
 
-async function runAnalyze(): Promise<AnalyzePayload> {
-  const pathRes = await fetchJson("/api/project/default-path");
-  if (!pathRes.ok) {
-    throw new Error(`读取默认目录失败（HTTP ${pathRes.status}）`);
-  }
-
-  const inputDir = pathRes.payload?.data?.defaultInputDir;
-  const analyzeRes = await fetchJson("/api/project/analyze", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ inputDir })
-  });
-
-  if (!analyzeRes.ok) {
-    const reason = String(analyzeRes.payload?.error ?? `HTTP ${analyzeRes.status}`);
-    throw new Error(`资料扫描失败：${reason}`);
-  }
-  return analyzeRes.payload as AnalyzePayload;
-}
-
-async function executeCommand(command: CommandName): Promise<string> {
+async function runQuickCommand(command: CommandName): Promise<void> {
   if (command === "health") {
-    const res = await fetchJson("/api/health");
-    if (!res.ok) {
-      return `健康检查失败：HTTP ${res.status}`;
-    }
-    return `健康检查通过：${res.payload?.service ?? "local-service"} / ${res.payload?.port ?? "-"} / ${res.payload?.timestamp ?? ""}`;
+    const { response, payload } = await requestJson("/api/health");
+    const text = response.ok
+      ? `健康检查通过: ${payload?.service ?? "local-service"} / ${payload?.port ?? "-"} / ${payload?.timestamp ?? ""}`
+      : `健康检查失败: HTTP ${response.status}`;
+    await writeSelectedText(text);
+    return;
   }
 
   if (command === "health-verbose") {
-    const res = await fetchJson("/api/health");
-    const host = Office.context?.host ? String(Office.context.host) : "未知宿主";
-    if (!res.ok) {
-      return `健康检查（详细）失败：HTTP ${res.status} / ${host}`;
+    const { response, payload } = await requestJson("/api/health");
+    const host = Office.context?.host ? String(Office.context.host) : "UnknownHost";
+    const platform = Office.context?.platform ? String(Office.context.platform) : "UnknownPlatform";
+    const text = response.ok
+      ? `健康详细: ${payload?.service ?? "local-service"} | ${payload?.port ?? "-"} | ${payload?.timestamp ?? ""} | ${host}/${platform}`
+      : `健康详细失败: HTTP ${response.status} | ${host}/${platform}`;
+    await writeSelectedText(text);
+    return;
+  }
+
+  if (command === "scan" || command === "scan-preview") {
+    const { payload: pathPayload } = await requestJson("/api/project/default-path");
+    const inputDir = pathPayload?.data?.defaultInputDir;
+    const { response, payload } = await requestJson("/api/project/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ inputDir })
+    });
+
+    if (command === "scan") {
+      const text = response.ok
+        ? `资料扫描: ${payload?.fileCount ?? 0} 个文件`
+        : `资料扫描失败: ${payload?.error ?? `HTTP ${response.status}`}`;
+      await writeSelectedText(text);
+      return;
     }
-    return `健康检查（详细）：${res.payload?.service ?? "local-service"} / ${res.payload?.port ?? "-"} / ${res.payload?.timestamp ?? ""} / ${host}`;
-  }
 
-  if (command === "scan") {
-    const payload = await runAnalyze();
-    return `资料扫描：${payload.fileCount ?? 0} 个文件`;
-  }
-
-  if (command === "scan-preview") {
-    const payload = await runAnalyze();
-    const sample = Array.isArray(payload.files)
+    const sample = Array.isArray(payload?.files)
       ? payload.files
           .slice(0, 3)
-          .map((item) => item?.name ?? "unknown")
-          .join("、")
+          .map((f: { name?: string }) => f?.name ?? "unknown")
+          .join(", ")
       : "";
-    return `执行摘要：共 ${payload.fileCount ?? 0} 个；样例 ${sample || "无"}`;
+    const text = response.ok
+      ? `执行摘要: ${payload?.fileCount ?? 0} 个 | ${sample || "无样例"}`
+      : `执行摘要失败: ${payload?.error ?? `HTTP ${response.status}`}`;
+    await writeSelectedText(text);
+    return;
   }
 
   if (command === "stamp") {
-    return `写入结果：${new Date().toLocaleString()}`;
+    await writeSelectedText(`写入结果: ${new Date().toLocaleString()}`);
+    return;
   }
 
   if (command === "stamp-iso") {
-    return `写入结果（ISO）：${new Date().toISOString()}`;
+    await writeSelectedText(`写入结果(ISO): ${new Date().toISOString()}`);
+    return;
   }
 
   if (command === "word-stamp") {
-    return `资产评估助手测试标记：${new Date().toLocaleString()}`;
+    await writeSelectedText(`资产评估助手测试标记: ${new Date().toLocaleString()}`);
   }
-
-  throw new Error(`不支持的命令：${command}`);
 }
 
 async function runRibbonCommand(command: CommandName, event: RibbonEvent): Promise<void> {
   try {
-    const output = await executeCommand(command);
-    await writeSelectedText(output);
+    await runQuickCommand(command);
   } catch (error) {
     const reason = normalizeErrorMessage(error);
     await writeSelectedText(`命令执行失败：${reason}`);

@@ -239,6 +239,36 @@
         "manifest.local.xml 校验通过"
       ],
       "next_action": "用户侧执行 Excel 完全退出 + 删除旧侧载项 + 重新侧载 manifest.local.xml"
+    },
+    {
+      "node_id": "N-20260524-011",
+      "title": "Excel Ribbon 按钮点击无反馈修复",
+      "workstream": "WS6/WS5",
+      "owner": "ws-excel-agent-panel",
+      "status": "已完成",
+      "started_at": "2026-05-24 16:55",
+      "finished_at": "2026-05-24 17:08",
+      "acceptance": "Excel 顶栏 4 个 Agent 按钮点击后可直接回写当前选区，不依赖右侧任务窗格路由",
+      "artifacts": [
+        "manifest.xml",
+        "manifest.local.xml",
+        "src/commands.ts",
+        "src/main.tsx",
+        "project-management/node-state-ledger.json",
+        "project-management/progress-board.md"
+      ],
+      "evidence": [
+        "FunctionFile 已改为 Taskpane.Commands.Url",
+        "4 个 Excel 快捷按钮已改为 ExecuteFunction",
+        "命令执行逻辑下沉到 commands.ts（含 Excel 选区回写与中文错误提示）",
+        "bash project-management/reload-excel-addin.sh 执行通过",
+        "npm run build 通过",
+        "npm run validate:manifest 通过",
+        "npx office-addin-manifest validate manifest.local.xml 通过",
+        "用户实机确认：按钮可回写、问题可复现收敛后已恢复可用",
+        "开发者弹窗开关已关闭：OfficeWebAddinDeveloperExtras=0（Excel/Word）"
+      ],
+      "next_action": "进入主线集成与 Word 同构验收"
     }
   ]
 }

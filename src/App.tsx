@@ -78,8 +78,18 @@ export default function App() {
       return new URLSearchParams(hash).get("cmd");
     };
 
-    const writeSelectedText = async (text: string) =>
-      new Promise<void>((resolve, reject) => {
+    const writeSelectedText = async (text: string) => {
+      const host = Office.context?.host ? String(Office.context.host) : "";
+      if (host === "Excel" || host === String((Office as any).HostType?.Excel ?? "Excel")) {
+        await Excel.run(async (context) => {
+          const range = context.workbook.getSelectedRange();
+          range.values = [[text]];
+          await context.sync();
+        });
+        return;
+      }
+
+      await new Promise<void>((resolve, reject) => {
         Office.context.document.setSelectedDataAsync(text, (result) => {
           if (result.status === Office.AsyncResultStatus.Succeeded) {
             resolve();
@@ -88,6 +98,7 @@ export default function App() {
           reject(new Error(result.error?.message ?? "写入失败"));
         });
       });
+    };
 
     const apiBase =
       typeof window !== "undefined" && /^https?:\/\//.test(window.location.origin)

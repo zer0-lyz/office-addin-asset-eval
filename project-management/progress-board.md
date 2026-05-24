@@ -220,3 +220,19 @@ gantt
 - 新增操作手册：`project-management/excel-reload-runbook.md`。
 - 脚本能力：自动刷新 `v=` 版本戳、自动自增 manifest 版本、执行 `build + manifest` 双校验。
 - 本次实跑结果：版本戳已更新为 `v=20260524140532`，构建与双清单校验全部通过。
+
+### 2026-05-24 Excel Ribbon 点击无反馈修复（N-20260524-011）
+
+- 根因收敛：Ribbon 快捷动作仍走 `ShowTaskpane + hash` 路由，宿主未稳定触发命令执行，导致“点击无反馈”。
+- 修复动作：
+  - `manifest*.xml` 的 `FunctionFile` 统一改为 `Taskpane.Commands.Url`。
+  - Excel 4 个快捷动作改为 `ExecuteFunction`（`runHealthCheckFromRibbon` / `scanProjectFromRibbon` / `scanProjectPreviewFromRibbon` / `writeExcelStampFromRibbon`）。
+  - `src/commands.ts` 改为直接执行业务命令并回写当前选区（Excel 下用 `Excel.run`），失败提示中文化并给出本地服务启动指引。
+  - `src/main.tsx` 移除 `./commands` 导入，避免 taskpane 页面重复注册命令链路。
+- 校验结果：
+  - `bash project-management/reload-excel-addin.sh` 通过。
+  - `npm run build` 通过。
+  - `npm run validate:manifest` 通过。
+  - `npx office-addin-manifest validate manifest.local.xml` 通过。
+- 当前状态：已完成代码修复并生成新版本戳 `v=20260524170831`，用户实机确认可用。
+- 收口动作：已关闭 Office 开发者弹窗开关（`OfficeWebAddinDeveloperExtras=0`，Excel/Word），避免命令执行时反复拉起“开发者窗口”。
