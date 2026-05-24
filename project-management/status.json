@@ -149,7 +149,7 @@
     {
       "id": "WS6",
       "name": "Agent 任务窗格 UI",
-      "owner": "支线 / ws-ui",
+      "owner": "支线 / ws-excel-agent-panel",
       "model": "待派生",
       "status": "未开始",
       "write_scope": [
@@ -211,13 +211,13 @@
     "priority_goals": [
       "开发一个类似 Sally 的 Office AI agent 插件",
       "先跑通 agent mock 会话闭环",
-      "按 ws-ui/ws-api/ws-word 三条支线并行推进"
+      "按 ws-excel-agent-panel/ws-api/ws-word 三条支线并行推进"
     ]
   },
   "node_tracking": {
     "enabled": true,
     "ledger": "project-management/node-state-ledger.json",
     "rules": "project-management/node-state-rules.md",
-    "last_recorded_node": "N-20260524-007"
+    "last_recorded_node": "N-20260524-008"
   }
 }

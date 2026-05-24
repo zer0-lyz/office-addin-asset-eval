@@ -71,7 +71,7 @@
 
 | 分支 | 目录 | 任务 |
 |---|---|---|
-| `ws-ui` | `.worktrees/ws-ui` | 任务窗格 agent UI、对话状态、工具日志、用户确认体验 |
+| `ws-excel-agent-panel` | `.worktrees/ws-excel-agent-panel` | Excel 优先的任务窗格 agent UI、对话状态、工具日志、用户确认体验 |
 | `ws-api` | `.worktrees/ws-api` | 本地 agent API、会话存储、工具注册表、资料扫描接口扩展 |
 | `ws-word` | `.worktrees/ws-word` | Word 宿主回归、Word 写入工具、双宿主 manifest/Office 桥接 |
 
@@ -84,6 +84,6 @@
 
 ## 当前下一步
 
-1. `ws-ui`：新增 agent 对话 UI 骨架。
+1. `ws-excel-agent-panel`：新增 agent 对话 UI 骨架。
 2. `ws-api`：新增 `/api/agent/session` 与 `/api/agent/message` mock 流程。
 3. `ws-word`：复测 Word 侧载与插入工具，补齐双宿主验收。

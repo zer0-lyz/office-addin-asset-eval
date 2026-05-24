@@ -169,6 +169,27 @@
         ".worktrees/ 已加入 .gitignore"
       ],
       "next_action": "派生 ws-ui/ws-api/ws-word 支线分别实现 agent UI、agent API、Word 工具桥接"
+    },
+    {
+      "node_id": "N-20260524-008",
+      "title": "Excel Agent 面板独立支线创建",
+      "workstream": "WS6",
+      "owner": "本窗口",
+      "status": "已完成",
+      "started_at": "2026-05-24 13:25",
+      "finished_at": "2026-05-24 13:30",
+      "acceptance": "Agent 对话面板拥有独立 worktree 分支，不与历史 ws-ui 任务互相干扰",
+      "artifacts": [
+        ".worktrees/ws-excel-agent-panel",
+        "branch: ws-excel-agent-panel",
+        "project-management/status.json",
+        "project-management/progress-board.md"
+      ],
+      "evidence": [
+        "git worktree add 成功",
+        "新分支基于 main@e63efcf 创建"
+      ],
+      "next_action": "在该支线实现 Excel 优先的 agent 对话面板 UI 骨架"
     }
   ]
 }

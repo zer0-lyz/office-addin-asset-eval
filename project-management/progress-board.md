@@ -29,7 +29,7 @@
 | WS3 | Excel 基础能力 | GPT-5.4 / Heisenberg | Excel 上下文读取 | `src/office/**`, `src/components/HostDiagnostics.tsx`, `src/components/FeatureGrid.tsx`, `src/types/**`, `README.md` Office 基础能力小节 | 已完成 | 能读取工作簿、活动 sheet、选区 | `src/office/excel.ts`, `src/office/diagnostics.ts`, `src/office/officeRuntime.ts`, `src/types/office.ts`, `src/components/HostDiagnostics.tsx`, `src/components/FeatureGrid.tsx` | 无 |
 | WS4 | Word 基础能力 | GPT-5.4 / Heisenberg | Word 上下文与测试写入 | `src/office/**`, `src/components/HostDiagnostics.tsx`, `src/components/FeatureGrid.tsx`, `src/types/**`, `README.md` Office 基础能力小节 | 已完成 | 能识别 Word 并插入测试文本 | `src/office/word.ts`, `src/office/diagnostics.ts`, `src/office/officeRuntime.ts`, `src/types/office.ts`, `src/components/HostDiagnostics.tsx`, `src/components/FeatureGrid.tsx` | 无 |
 | WS5 | 集成验收 | 本窗口 | v0 全链路验收 | 只读检查；必要时小范围集成补丁 | 执行中 | v0 全链路跑通，无越界改动 | Excel 宿主加载已确认 | 继续验证 Word 宿主 |
-| WS6 | Agent 任务窗格 UI | 支线 / ws-ui | Sally 类 agent 对话体验 | `src/App.tsx`, `src/components/**`, `src/styles.css`, `project-management/**` | 未开始 | 右侧任务窗格具备对话、消息状态、工具日志、错误引导骨架 | 待交付 | 无 |
+| WS6 | Agent 任务窗格 UI | 支线 / ws-excel-agent-panel | Sally 类 agent 对话体验 | `src/App.tsx`, `src/components/**`, `src/styles.css`, `project-management/**` | 未开始 | 右侧任务窗格具备对话、消息状态、工具日志、错误引导骨架 | 待交付 | 无 |
 | WS7 | Agent 本地服务 API | 支线 / ws-api | 会话 API 与工具注册表 | `local-service/**`, `project-management/**` | 未开始 | 本地服务提供 agent session/message mock 流程并可调用资料扫描 | 待交付 | 无 |
 | WS8 | Word/Office Agent 工具桥接 | 支线 / ws-word | Word 宿主与 Office 工具边界 | `manifest*.xml`, `src/office/**`, `src/components/**`, `project-management/**` | 未开始 | Word 宿主完成同构验收，agent 可调用 Word 插入与宿主上下文工具 | 待交付 | 无 |
 
@@ -199,3 +199,9 @@ gantt
   - `WS7` Agent 本地服务 API（`ws-api`）
   - `WS8` Word/Office Agent 工具桥接（`ws-word`）
 - 节点入账：`N-20260524-007`（状态：`已完成`）。
+
+### 2026-05-24 Excel Agent 面板独立支线
+
+- 已新增独立 worktree 分支：`ws-excel-agent-panel`。
+- 目录：`.worktrees/ws-excel-agent-panel`。
+- 用途：只负责 Excel 优先的 Agent 对话面板开发与验收。
