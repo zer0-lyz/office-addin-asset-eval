@@ -64,6 +64,7 @@ export default function App() {
   const [draft, setDraft] = useState("");
   const [lastFailedMessage, setLastFailedMessage] = useState<string | null>(null);
   const [toolLogs, setToolLogs] = useState<AgentToolLog[]>([]);
+  const [toolLogNotice, setToolLogNotice] = useState("");
   const [messages, setMessages] = useState<AgentChatMessage[]>([
     {
       id: "welcome",
@@ -163,6 +164,7 @@ export default function App() {
 
     setSessionStatus("sending");
     setRecentError("");
+    setToolLogNotice("");
 
     if (!serviceState.ok) {
       setSessionStatus("error");
@@ -192,7 +194,11 @@ export default function App() {
       });
 
       appendMessage("assistant", response.reply);
-      response.toolLogs.forEach((record) => appendToolLog(record));
+      if (response.toolLogs.length > 0) {
+        response.toolLogs.forEach((record) => appendToolLog(record));
+      } else {
+        setToolLogNotice("本次无工具调用记录。");
+      }
       setSessionStatus("success");
       setLastFailedMessage(null);
     } catch (error) {
@@ -293,6 +299,7 @@ export default function App() {
           <details open>
             <summary>工具日志（Mock，可替换 API 返回）</summary>
             <div className="tool-log-list">
+              {toolLogNotice ? <p className="tool-log-notice">{toolLogNotice}</p> : null}
               {toolLogs.length === 0 ? <p className="tool-log-empty">暂时没有工具调用记录。</p> : null}
               {toolLogs.map((log) => (
                 <article key={log.id} className="tool-log-item">
