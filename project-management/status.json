@@ -160,6 +160,6 @@
     "enabled": true,
     "ledger": "project-management/node-state-ledger.json",
     "rules": "project-management/node-state-rules.md",
-    "last_recorded_node": "N-20260524-003"
+    "last_recorded_node": "N-20260524-004"
   }
 }

@@ -80,6 +80,28 @@
         "本次修复成果已作为节点入账"
       ],
       "next_action": "后续每次提交前先新增/更新节点，再更新 progress-board"
+    },
+    {
+      "node_id": "N-20260524-004",
+      "title": "并行开发工作树初始化（Git + 3 worktrees）",
+      "workstream": "WS0",
+      "owner": "本窗口",
+      "status": "已完成",
+      "started_at": "2026-05-24 09:00",
+      "finished_at": "2026-05-24 09:05",
+      "acceptance": "主目录完成 Git 基线提交，并成功创建 UI/API/Word 三个独立 worktree",
+      "artifacts": [
+        ".gitignore",
+        "Git baseline commit: 82eb50c",
+        "../office-plugin-ws-ui",
+        "../office-plugin-ws-api",
+        "../office-plugin-ws-word"
+      ],
+      "evidence": [
+        "git worktree list 显示 4 个工作树（main + ws-ui/ws-api/ws-word）",
+        "git branch --list 显示分支 main/ws-ui/ws-api/ws-word"
+      ],
+      "next_action": "把不同任务对话分别绑定到对应 worktree 目录，按节点机制并行推进"
     }
   ]
 }
