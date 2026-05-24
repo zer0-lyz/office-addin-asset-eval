@@ -48,6 +48,20 @@ select {
   gap: 8px;
 }
 
+.status-main {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.status-tags {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
 .status-eyebrow {
   margin: 0;
   color: #0f766e;
@@ -64,7 +78,7 @@ select {
 }
 
 .status-meta {
-  margin: 8px 0 0;
+  margin: 0;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -131,7 +145,7 @@ select {
 .panel-layout {
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
+  grid-template-columns: minmax(0, 1fr) minmax(230px, 285px);
   gap: 10px;
 }
 
@@ -228,9 +242,19 @@ select {
   flex-wrap: wrap;
 }
 
+.composer-meta {
+  display: grid;
+  gap: 3px;
+}
+
 .host-meta {
   color: #5e7089;
   font-size: 12px;
+}
+
+.composer-status {
+  color: #71839c;
+  font-size: 11px;
 }
 
 .composer-actions {
@@ -295,6 +319,16 @@ select {
   color: #60738f;
 }
 
+.tool-log-notice {
+  margin: 0;
+  border: 1px solid #cbe0f8;
+  background: #eef5ff;
+  color: #315e8f;
+  border-radius: 8px;
+  padding: 7px 8px;
+  font-size: 12px;
+}
+
 .tool-log-item {
   border: 1px solid #dce5f2;
   border-radius: 8px;
@@ -336,7 +370,7 @@ select {
 @media (max-width: 860px) {
   .panel-layout {
     grid-template-columns: 1fr;
-    grid-template-rows: minmax(300px, 1fr) auto;
+    grid-template-rows: minmax(320px, 1fr) auto;
   }
 
   .log-panel details {
@@ -345,5 +379,9 @@ select {
 
   .tool-log-list {
     max-height: 220px;
+  }
+
+  .status-main {
+    flex-direction: column;
   }
 }

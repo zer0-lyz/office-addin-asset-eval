@@ -189,6 +189,29 @@
         "实现输入 -> 发送 -> assistant 回复（mock）-> 工具日志记录流程"
       ],
       "next_action": "主线在 Excel 任务窗格实机验收（含服务未启动与重试场景）"
+    },
+    {
+      "node_id": "N-20260524-009",
+      "title": "WS-UI Agent 面板 API 实接与 Sally 风格交互补齐",
+      "workstream": "WS6",
+      "owner": "ws-ui",
+      "status": "待验证",
+      "started_at": "2026-05-24 17:45",
+      "acceptance": "消息发送改走 /api/agent/message，API 未就绪严格阻断，并完成工具日志 API 回传展示与基础交互增强",
+      "artifacts": [
+        "src/App.tsx",
+        "src/components/agentApi.ts",
+        "src/components/agentTypes.ts",
+        "src/styles.css",
+        "project-management/node-state-ledger.json"
+      ],
+      "evidence": [
+        "新增 postAgentMessage API 客户端与请求/响应类型",
+        "接口 404/501/5xx 统一提示：Agent API 未就绪，请先升级 ws-api",
+        "工具日志改为接口回传优先，缺省展示“本次无工具调用记录”",
+        "完成状态条、输入区反馈、错误态可见性与窄宽度布局优化"
+      ],
+      "next_action": "ws-api 提供 /api/agent/message 后执行 Excel 实机联调并回填验收证据"
     }
   ]
 }

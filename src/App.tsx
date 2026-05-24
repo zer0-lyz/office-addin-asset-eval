@@ -74,6 +74,8 @@ export default function App() {
     }
   ]);
 
+  const sessionShortId = useMemo(() => sessionIdRef.current.slice(-8), []);
+
   useEffect(() => {
     if (typeof Office === "undefined" || typeof Office.onReady !== "function") {
       return;
@@ -227,16 +229,19 @@ export default function App() {
   return (
     <main className="agent-root">
       <header className="session-status-panel">
-        <div>
-          <p className="status-eyebrow">Asset Evaluation Assistant</p>
-          <h1>Agent 对话面板</h1>
-          <p className="status-meta">
-            会话状态：
+        <div className="status-main">
+          <div>
+            <p className="status-eyebrow">Asset Evaluation Assistant</p>
+            <h1>Agent 对话面板</h1>
+          </div>
+          <div className="status-tags">
             <span className={`status-chip status-${sessionStatus}`}>{STATUS_LABELS[sessionStatus]}</span>
-            <span className="status-divider">|</span>
-            服务：{serviceStatusText}
-          </p>
+            <span className={`status-chip ${serviceState.ok ? "status-success" : "status-error"}`}>{serviceStatusText}</span>
+          </div>
         </div>
+        <p className="status-meta">
+          会话：#{sessionShortId} | 模型：{model} | 宿主：{officeState.host}/{officeState.platform}
+        </p>
         <div className="status-detail">
           {sessionStatus === "error" && recentError ? (
             <p className="error-text">最近错误：{recentError}</p>
@@ -275,9 +280,12 @@ export default function App() {
               disabled={sessionStatus === "sending"}
             />
             <div className="composer-footer">
-              <span className="host-meta">
-                宿主：{officeState.host} / {officeState.platform} / {officeState.isReady ? "已就绪" : "初始化中"}
-              </span>
+              <div className="composer-meta">
+                <span className="host-meta">宿主状态：{officeState.isReady ? "已就绪" : "初始化中"}</span>
+                <span className="composer-status">
+                  {sessionStatus === "sending" ? "正在发送请求..." : `输入长度：${draft.trim().length} 字`}
+                </span>
+              </div>
               <div className="composer-actions">
                 <button
                   type="button"
@@ -297,7 +305,7 @@ export default function App() {
 
         <aside className="log-panel">
           <details open>
-            <summary>工具日志（Mock，可替换 API 返回）</summary>
+            <summary>工具日志（API 回传）</summary>
             <div className="tool-log-list">
               {toolLogNotice ? <p className="tool-log-notice">{toolLogNotice}</p> : null}
               {toolLogs.length === 0 ? <p className="tool-log-empty">暂时没有工具调用记录。</p> : null}
