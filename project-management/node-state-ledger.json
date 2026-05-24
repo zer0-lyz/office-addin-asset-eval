@@ -1,0 +1,85 @@
+{
+  "version": "1.0",
+  "updated_at": "2026-05-24",
+  "project": "asset-eval-office-addin",
+  "node_statuses": [
+    "待创建",
+    "进行中",
+    "待验证",
+    "已完成",
+    "阻塞",
+    "已归档"
+  ],
+  "required_fields": [
+    "node_id",
+    "title",
+    "workstream",
+    "owner",
+    "status",
+    "started_at",
+    "acceptance",
+    "evidence",
+    "next_action"
+  ],
+  "nodes": [
+    {
+      "node_id": "N-20260524-001",
+      "title": "Excel 顶栏图标可见化",
+      "workstream": "WS1/WS5",
+      "owner": "本窗口",
+      "status": "已完成",
+      "started_at": "2026-05-24 07:40",
+      "finished_at": "2026-05-24 08:10",
+      "acceptance": "Excel 顶栏按钮不再是纯文字，图标可见",
+      "artifacts": [
+        "public/assets/icon-*.png",
+        "manifest.xml",
+        "manifest.local.xml"
+      ],
+      "evidence": [
+        "npx office-addin-manifest validate manifest.local.xml 通过",
+        "用户实机反馈：图标已出现"
+      ],
+      "next_action": "保持图标资源版本化策略，后续只增量替换"
+    },
+    {
+      "node_id": "N-20260524-002",
+      "title": "去除开发者窗口依赖（移除 ExecuteFunction）",
+      "workstream": "WS5",
+      "owner": "本窗口",
+      "status": "已完成",
+      "started_at": "2026-05-24 08:25",
+      "finished_at": "2026-05-24 08:38",
+      "acceptance": "manifest 中不再出现 ExecuteFunction/FunctionFile，所有顶栏动作改为 ShowTaskpane 路径",
+      "artifacts": [
+        "manifest.xml",
+        "manifest.local.xml",
+        "src/App.tsx"
+      ],
+      "evidence": [
+        "rg 检查结果：OK_NO_COMMAND_RUNTIME",
+        "用户实机反馈：'可以了'"
+      ],
+      "next_action": "在 Word 宿主执行同构回归，确认同样不弹开发者窗口"
+    },
+    {
+      "node_id": "N-20260524-003",
+      "title": "项目级节点台账机制建立",
+      "workstream": "WS0",
+      "owner": "本窗口",
+      "status": "已完成",
+      "started_at": "2026-05-24 08:40",
+      "finished_at": "2026-05-24 08:45",
+      "acceptance": "建立统一节点状态文件与记录规则，后续每个小成果都按节点登记",
+      "artifacts": [
+        "project-management/node-state-ledger.json",
+        "project-management/node-state-rules.md"
+      ],
+      "evidence": [
+        "已创建规则文件与台账文件",
+        "本次修复成果已作为节点入账"
+      ],
+      "next_action": "后续每次提交前先新增/更新节点，再更新 progress-board"
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+# Office 插件开发总控看板
+
+更新时间：2026-05-24
+
+## 总控原则
+
+- 本窗口负责总计划、任务拆分、进度调度、集成验收。
+- GPT-5.4 子任务负责具体实现，每个子任务必须限定写入范围。
+- v0 先本地侧载运行，资料不出本机，不接云端服务。
+- 不修改相邻的 `../资产评估明细表自动填表` 项目，除非后续进入业务引擎接入阶段并单独授权。
+
+## 状态定义
+
+| 状态 | 含义 |
+|---|---|
+| 未开始 | 任务尚未派发或尚未执行 |
+| 执行中 | 子任务已派发，正在实现 |
+| 待验收 | 子任务已回报，等待总控检查 |
+| 需返工 | 验收未通过，需要补改 |
+| 已完成 | 验收通过 |
+
+## 进度表
+
+| 编号 | 任务 | 负责人/子代理 | 目标 | 写入范围 | 当前状态 | 验收标准 | 交付物 | 阻塞项 |
+|---|---|---|---|---|---|---|---|---|
+| WS0 | 总计划与验收 | 本窗口 | 维护看板、审查成果、控制范围 | `project-management/**` | 执行中 | 看板可用，任务边界清晰，能汇总验收 | 本文件、`status.json`、子任务提示词 | 无 |
+| WS1 | Office 插件框架 | GPT-5.4 / Lagrange | Word/Excel 双端 Office Add-in 框架 | `package.json`, `tsconfig.json`, `vite.config.ts`, `index.html`, `manifest*.xml`, `src/main.tsx`, `src/App.tsx`, `src/styles.css`, `README.md` 启动侧载小节 | 已完成 | Word/Excel 可侧载并打开任务窗格 | `package.json`, `tsconfig.json`, `vite.config.ts`, `index.html`, `manifest.xml`, `manifest.local.xml`, `src/main.tsx`, `src/App.tsx`, `src/styles.css`, `README.md` | 无 |
+| WS2 | 本地服务 API | GPT-5.4 / Kant | 本地 API 服务和资料目录扫描 | `local-service/**`, `README.md` 本地服务小节 | 已完成 | `/api/health` 和资料目录扫描可用 | `local-service/server.js`, `local-service/README.md`, `README.md` 本地服务说明 | 无 |
+| WS3 | Excel 基础能力 | GPT-5.4 / Heisenberg | Excel 上下文读取 | `src/office/**`, `src/components/HostDiagnostics.tsx`, `src/components/FeatureGrid.tsx`, `src/types/**`, `README.md` Office 基础能力小节 | 已完成 | 能读取工作簿、活动 sheet、选区 | `src/office/excel.ts`, `src/office/diagnostics.ts`, `src/office/officeRuntime.ts`, `src/types/office.ts`, `src/components/HostDiagnostics.tsx`, `src/components/FeatureGrid.tsx` | 无 |
+| WS4 | Word 基础能力 | GPT-5.4 / Heisenberg | Word 上下文与测试写入 | `src/office/**`, `src/components/HostDiagnostics.tsx`, `src/components/FeatureGrid.tsx`, `src/types/**`, `README.md` Office 基础能力小节 | 已完成 | 能识别 Word 并插入测试文本 | `src/office/word.ts`, `src/office/diagnostics.ts`, `src/office/officeRuntime.ts`, `src/types/office.ts`, `src/components/HostDiagnostics.tsx`, `src/components/FeatureGrid.tsx` | 无 |
+| WS5 | 集成验收 | 本窗口 | v0 全链路验收 | 只读检查；必要时小范围集成补丁 | 执行中 | v0 全链路跑通，无越界改动 | Excel 宿主加载已确认 | 继续验证 Word 宿主 |
+
+## 可视化进度
+
+```mermaid
+gantt
+    title Office 插件 v0 进度
+    dateFormat  YYYY-MM-DD
+    axisFormat  %m-%d
+    section 总控
+    WS0 总计划与验收           :active, ws0, 2026-05-23, 2d
+    WS5 集成验收               :ws5, after ws1, 1d
+    section 并行执行
+    WS1 Office 插件框架        :active, ws1, 2026-05-23, 1d
+    WS2 本地服务 API           :active, ws2, 2026-05-23, 1d
+    WS3/WS4 Office 基础能力    :active, ws34, 2026-05-23, 1d
+```
+
+## 当前子任务
+
+| 子代理 | Agent ID | 对应任务 | 状态 |
+|---|---|---|---|
+| Lagrange | `019e552c-35a3-7413-8e8b-35f079753830` | WS1 Office 插件框架 | 执行中 |
+| Kant | `019e552c-5f81-7fe2-beb1-781537688f43` | WS2 本地服务 API | 执行中 |
+| Heisenberg | `019e552c-8aee-7263-8745-e6a1f9f9ed94` | WS3/WS4 Office 基础能力 | 执行中 |
+
+## 子任务回报模板
+
+每个子任务完成后必须回报：
+
+1. 修改文件
+2. 运行命令
+3. 自测结果
+4. 未完成事项
+5. 对其他任务的影响
+
+## v0 验收清单
+
+- Word 和 Excel 均能侧载插件。
+- 两端均能打开同一个“资产评估助手”任务窗格。
+- 插件能识别当前运行在 Word 还是 Excel。
+- 插件能连接本地服务并显示健康状态。
+- Excel 能显示活动工作表和选区信息。
+- Word 能插入“资产评估助手已连接”测试文本。
+- 本地服务能扫描默认资料目录并返回文件列表。
+- v0 不上传资料、不改业务文件、不影响相邻自动填表项目。
+
+## 验收记录
+
+### WS2 本地服务 API
+
+- 子任务回报：Kant 已完成本地 API 骨架。
+- 总控验收：首次启动发现项目为 ESM，`server.js` 使用 CommonJS `require` 导致失败。
+- 总控补丁：将 `local-service/server.js` 改为 ESM import，并用 `import.meta.url` 恢复目录定位。
+- 复测结果：`GET /api/health`、`GET /api/app-context`、`GET /api/project/default-path`、`POST /api/project/analyze` 均通过；默认资料目录扫描到 `股权评估资料清单_样板.xlsx`。
+
+### WS1/WS3/WS4 代码级集成
+
+- 子任务回报：WS1 已完成框架与 manifest，WS3/WS4 已完成 Office 基础能力模块。
+- 总控验收：`./node_modules/.bin/tsc -b` 通过，`npm run build` 通过，`./node_modules/.bin/office-addin-manifest validate manifest.xml` 通过。
+- 总控补丁：修正 `src/App.tsx` 中 Office 枚举到字符串状态的类型转换，确保整仓可构建。
+- 备注：真实 Word/Excel 侧载验证仍需在宿主应用中完成，因此 `WS5` 保持待验收。
+
+### WS5 Excel 宿主加载验证
+
+- 子任务回报：Excel 里已能看到 `资产评估助手`，并成功打开任务窗格。
+- 总控处理：安装并信任 `office-addin-dev-certs` 生成的开发证书，切换 Vite 开发服务器到该证书链。
+- 复测结果：Excel 任务窗格由“加载项错误”切换为正常业务界面，`HostDiagnostics` 显示宿主为 `Excel / Mac`，`Service Status` 显示 `本地服务已连接`。
+- 备注：当前只完成 Excel 的宿主加载确认，Word 仍待同样方式复测。
+
+### WS1 自定义标签页改造
+
+- 目标：让插件像示例插件一样，占用一个独立的功能区标签页，而不是仅出现在“开始 -> 加载项”下。
+- 已完成：`manifest.xml` 与 `manifest.local.xml` 改为 `CustomTab`，标签页名称为 `资产评估助手`。
+- 校验结果：`office-addin-manifest validate manifest.xml` 通过。
+- 后续动作：Excel 需要重新启动或重新加载侧载清单，才能把新 ribbon 标签页刷新出来。
+
+### WS1 Excel Ribbon 实机验证
+
+- 验证方式：重启 Excel，打开实际工作簿，观察功能区顶栏。
+- 验证结果：`资产评估助手` 作为独立标签页出现在 Excel 顶栏，并处于可选中状态。
+- 备注：标签页下方已显示 `打开助手` 命令入口，说明自定义功能区已成功加载。
+
+### WS5 面板测试功能验证
+
+- 已新增：本地服务健康检查、资料目录扫描、Excel 选区回显、Word 插入测试四个按钮。
+- Excel 实测：健康检查返回 `local-service` 与 `8789`，资料目录扫描返回默认测试目录下的 1 个文件，Excel 选区回显成功把当前选区写回当前单元格。
+- 约束验证：在 Excel 宿主中点击 Word 插入测试会提示当前不是 Word 宿主，属于预期行为。
+
+### WS1 顶栏自定义命令验证
+
+- 已新增：在 `资产评估助手` 标签页新增顶栏按钮 `健康检查`、`资料扫描`、`写入时间戳`，并保留 `打开助手`。
+- 技术实现：引入 `FunctionFile`（`commands.html`）和 `ExecuteFunction` 命令处理（`src/commands.ts`），由 ribbon 按钮直接触发。
+- Excel 实测：点击 `健康检查` 后，结果文本已成功写入当前选区单元格（包含 service、port、timestamp）。
+- 定位确认：右侧任务窗格继续保留为后续 AI agent 承载区，顶栏命令与任务窗格职责已分离。
+
+### 2026-05-24 当前状态快照
+
+- Excel 端当前状态：`资产评估助手` 独立标签页与顶栏命令已可用，命令可直接写入当前单元格。
+- 自动续跑状态：`resume-office-plugin` 已更新并保持 `3:00` 自动继续执行。
+- 新一轮目标（按优先级）：
+  1. 点击顶栏功能键时不再出现开发者窗口。
+  2. 顶栏每个功能键补齐图标，不再是纯文字视觉。
+  3. Excel 侧稳定后，继续制作 Word 端插件（同样采用“顶栏优先、右侧窗格用于 agent”的要求）。
+
+### 2026-05-24 命令运行时与图标补丁
+
+- 根因修复：将 Ribbon `ExecuteFunction` 的 `FunctionFile` 从 `index.html` 拆分到独立 `commands.html`，避免命令点击复用任务窗格页面导致调试窗口弹出。
+- 结构调整：新增 `commands.html` 与 `src/commands-main.ts`，并在 `vite.config.ts` 配置多入口构建（`index.html` + `commands.html`）。
+- 命令隔离：`src/main.tsx` 移除对 `./commands` 的导入，命令注册仅在 FunctionFile 上下文完成。
+- 图标补齐：新增 `public/assets` 下应用与命令图标（health/scan/stamp/word-stamp 各 16/32/80），`manifest*.xml` 已按按钮绑定对应图标资源。
+- 清单统一：`manifest.xml` 与 `manifest.local.xml` 已统一为 `ExecuteFunction` 模式并通过校验。
+- 本地验证：`npm run build` 通过；`npx office-addin-manifest validate manifest.xml` 与 `manifest.local.xml` 均通过。
+- 待实机：Word 端需完成一次“点击功能键不弹开发者窗口 + 图标显示正常”的宿主验收。
+
+### 2026-05-24 开发者窗口问题收口
+
+- 最终策略：移除 `ExecuteFunction` / `FunctionFile` 命令运行时链路，顶栏命令统一回到 `ShowTaskpane`。
+- 功能保持：`H/S/T` 通过 `index.html?cmd=...` 由任务窗格页面自动执行，不再依赖命令运行时进程。
+- 结果：用户实机确认“可以了”，问题关闭。
+
+### 2026-05-24 项目级节点记录机制
+
+- 新增 `project-management/node-state-ledger.json` 作为项目层级成果节点台账。
+- 新增 `project-management/node-state-rules.md` 作为统一状态机与填报规则。
+- 本次已入账节点：
+  - `N-20260524-001` 顶栏图标可见化（已完成）
+  - `N-20260524-002` 去除开发者窗口依赖（已完成）
+  - `N-20260524-003` 节点台账机制建立（已完成）

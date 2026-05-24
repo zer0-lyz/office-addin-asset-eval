@@ -1,0 +1,21 @@
+# macOS
+.DS_Store
+
+# Node/Vite
+node_modules/
+dist/
+*.log
+
+# Local caches
+.npm-cache-install/
+.npm-cache-manifest/
+
+# Build artifacts
+tsconfig.tsbuildinfo
+
+# Local env files
+.env
+.env.local
+
+# Large local reference binaries
+参考资料/*.exe

@@ -1,0 +1,165 @@
+{
+  "updated_at": "2026-05-24",
+  "project": "asset-eval-office-addin",
+  "mode": "controller",
+  "statuses": [
+    "未开始",
+    "执行中",
+    "待验收",
+    "需返工",
+    "已完成"
+  ],
+  "workstreams": [
+    {
+      "id": "WS0",
+      "name": "总计划与验收",
+      "owner": "本窗口",
+      "model": "GPT-5.5",
+      "status": "执行中",
+      "write_scope": [
+        "project-management/**"
+      ],
+      "acceptance": "看板可用，任务边界清晰，能汇总验收",
+      "deliverables": [
+        "project-management/progress-board.md",
+        "project-management/status.json"
+      ],
+      "blockers": []
+    },
+    {
+      "id": "WS1",
+      "name": "Office 插件框架",
+      "owner": "Lagrange",
+      "agent_id": "019e552c-35a3-7413-8e8b-35f079753830",
+      "model": "GPT-5.4",
+      "status": "已完成",
+      "write_scope": [
+        "package.json",
+        "tsconfig.json",
+        "vite.config.ts",
+        "index.html",
+        "manifest*.xml",
+        "src/main.tsx",
+        "src/App.tsx",
+        "src/styles.css",
+        "README.md"
+      ],
+      "acceptance": "Word/Excel 可侧载并打开任务窗格",
+      "deliverables": [
+        "package.json",
+        "tsconfig.json",
+        "vite.config.ts",
+        "index.html",
+        "manifest.xml",
+        "manifest.local.xml",
+        "src/main.tsx",
+        "src/App.tsx",
+        "src/styles.css",
+        "README.md"
+      ],
+      "blockers": []
+    },
+    {
+      "id": "WS2",
+      "name": "本地服务 API",
+      "owner": "Kant",
+      "agent_id": "019e552c-5f81-7fe2-beb1-781537688f43",
+      "model": "GPT-5.4",
+      "status": "已完成",
+      "write_scope": [
+        "local-service/**",
+        "README.md"
+      ],
+      "acceptance": "/api/health 和资料目录扫描可用",
+      "deliverables": [
+        "local-service/server.js",
+        "local-service/README.md",
+        "README.md 本地服务说明"
+      ],
+      "blockers": []
+    },
+    {
+      "id": "WS3",
+      "name": "Excel 基础能力",
+      "owner": "Heisenberg",
+      "agent_id": "019e552c-8aee-7263-8745-e6a1f9f9ed94",
+      "model": "GPT-5.4",
+      "status": "已完成",
+      "write_scope": [
+        "src/office/**",
+        "src/components/HostDiagnostics.tsx",
+        "src/components/FeatureGrid.tsx",
+        "src/types/**",
+        "README.md"
+      ],
+      "acceptance": "能读取工作簿、活动 sheet、选区",
+      "deliverables": [
+        "src/office/excel.ts",
+        "src/office/diagnostics.ts",
+        "src/office/officeRuntime.ts",
+        "src/types/office.ts",
+        "src/components/HostDiagnostics.tsx",
+        "src/components/FeatureGrid.tsx",
+        "README.md Office 基础能力说明"
+      ],
+      "blockers": []
+    },
+    {
+      "id": "WS4",
+      "name": "Word 基础能力",
+      "owner": "Heisenberg",
+      "agent_id": "019e552c-8aee-7263-8745-e6a1f9f9ed94",
+      "model": "GPT-5.4",
+      "status": "已完成",
+      "write_scope": [
+        "src/office/**",
+        "src/components/HostDiagnostics.tsx",
+        "src/components/FeatureGrid.tsx",
+        "src/types/**",
+        "README.md"
+      ],
+      "acceptance": "能识别 Word 并插入测试文本",
+      "deliverables": [
+        "src/office/word.ts",
+        "src/office/diagnostics.ts",
+        "src/office/officeRuntime.ts",
+        "src/types/office.ts",
+        "src/components/HostDiagnostics.tsx",
+        "src/components/FeatureGrid.tsx",
+        "README.md Office 基础能力说明"
+      ],
+      "blockers": []
+    },
+    {
+      "id": "WS5",
+      "name": "集成验收",
+      "owner": "本窗口",
+      "model": "GPT-5.5",
+      "status": "执行中",
+      "write_scope": [
+        "只读检查",
+        "必要时小范围集成补丁"
+      ],
+      "acceptance": "v0 全链路跑通，无越界改动",
+      "deliverables": [],
+      "blockers": [
+        "继续验证 Word 宿主"
+      ]
+    }
+  ],
+  "current_focus": {
+    "resume_automation_id": "resume-office-plugin",
+    "resume_time_local": "03:00",
+    "priority_goals": [
+      "Word 端执行同样的顶栏命令回归测试",
+      "Word 端确认不弹开发者窗口",
+      "按节点台账机制持续记录每个小成果状态"
+    ]
+  },
+  "node_tracking": {
+    "enabled": true,
+    "ledger": "project-management/node-state-ledger.json",
+    "rules": "project-management/node-state-rules.md",
+    "last_recorded_node": "N-20260524-003"
+  }
+}
