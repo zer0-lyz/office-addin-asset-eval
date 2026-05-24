@@ -166,3 +166,16 @@ gantt
   - `../office-plugin-ws-api`（`ws-api`）
   - `../office-plugin-ws-word`（`ws-word`）
 - 节点入账：`N-20260524-004`（并行开发工作树初始化）。
+
+### 2026-05-24 Sally 路线重构节点
+
+- 按用户指令切换到“Sally 路线”：单运行时命令总线。
+- 当前实现：
+  - `FunctionFile` -> `Taskpane.Url`；
+  - 顶栏入口保留 `ShowTaskpane`；
+  - 测试中心子命令使用 `ExecuteFunction`；
+  - `src/main.tsx` 引入 `./commands`，在 taskpane 页面注册命令；
+  - `src/commands.ts` 追加 `CustomEvent` 分发，`src/App.tsx` 监听同页事件。
+- 当前版本：`manifest*.xml` 已提升至 `1.0.6.0`（`v=20260524b4`）。
+- 构建与清单校验：`npm run build` 通过、`npm run validate:manifest` 通过。
+- 节点入账：`N-20260524-005`（状态：`待验证`）。

@@ -21,6 +21,8 @@ type ServiceState = {
   detail: string;
 };
 
+const COMMAND_EVENT_KEY = "asset-eval-command-event";
+
 export default function App() {
   const handledCommandRef = useRef<string | null>(null);
   const [officeState, setOfficeState] = useState<OfficeHostState>(defaultHostState);
@@ -50,11 +52,13 @@ export default function App() {
       return;
     }
 
-    const cmd = new URLSearchParams(window.location.search).get("cmd");
-    if (!cmd || handledCommandRef.current === cmd) {
-      return;
-    }
-    handledCommandRef.current = cmd;
+    const getCurrentCommand = () => {
+      const searchCmd = new URLSearchParams(window.location.search).get("cmd");
+      if (searchCmd) return searchCmd;
+
+      const hash = window.location.hash.startsWith("#") ? window.location.hash.slice(1) : window.location.hash;
+      return new URLSearchParams(hash).get("cmd");
+    };
 
     const writeSelectedText = async (text: string) =>
       new Promise<void>((resolve, reject) => {
@@ -67,7 +71,7 @@ export default function App() {
         });
       });
 
-    const runQuickCommand = async () => {
+    const runQuickCommand = async (cmd: string) => {
       try {
         if (cmd === "health") {
           const response = await fetch("/api/health");
@@ -75,6 +79,17 @@ export default function App() {
           const text = response.ok
             ? `健康检查通过: ${payload.service ?? "local-service"} / ${payload.port ?? "-"} / ${payload.timestamp ?? ""}`
             : `健康检查失败: HTTP ${response.status}`;
+          await writeSelectedText(text);
+          return;
+        }
+
+        if (cmd === "health-verbose") {
+          const response = await fetch("/api/health");
+          const payload = await response.json();
+          const hostText = `${officeState.host}/${officeState.platform}`;
+          const text = response.ok
+            ? `健康详细: ${payload.service ?? "local-service"} | ${payload.port ?? "-"} | ${payload.timestamp ?? ""} | ${hostText}`
+            : `健康详细失败: HTTP ${response.status} | ${hostText}`;
           await writeSelectedText(text);
           return;
         }
@@ -97,8 +112,33 @@ export default function App() {
           return;
         }
 
+        if (cmd === "scan-preview") {
+          const pathResponse = await fetch("/api/project/default-path");
+          const pathPayload = await pathResponse.json();
+          const inputDir = pathPayload?.data?.defaultInputDir;
+          const response = await fetch("/api/project/analyze", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ inputDir })
+          });
+          const payload = await response.json();
+          const sample = Array.isArray(payload?.files)
+            ? payload.files.slice(0, 3).map((f: { name?: string }) => f.name ?? "unknown").join(", ")
+            : "";
+          const text = response.ok
+            ? `扫描预览: ${payload.fileCount ?? 0} 个 | ${sample || "无样例"}`
+            : `扫描预览失败: ${payload.error ?? "SCAN_PREVIEW_FAILED"}`;
+          await writeSelectedText(text);
+          return;
+        }
+
         if (cmd === "stamp") {
           await writeSelectedText(`资产评估助手打点: ${new Date().toLocaleString()}`);
+          return;
+        }
+
+        if (cmd === "stamp-iso") {
+          await writeSelectedText(`资产评估助手ISO: ${new Date().toISOString()}`);
           return;
         }
 
@@ -110,7 +150,52 @@ export default function App() {
       }
     };
 
-    void runQuickCommand();
+    const triggerFromLocation = () => {
+      const cmd = getCurrentCommand();
+      if (!cmd || handledCommandRef.current === cmd) {
+        return;
+      }
+      handledCommandRef.current = cmd;
+      void runQuickCommand(cmd);
+    };
+
+    const triggerFromStorage = (event: StorageEvent) => {
+      if (event.key !== COMMAND_EVENT_KEY || !event.newValue) {
+        return;
+      }
+
+      try {
+        const payload = JSON.parse(event.newValue) as { command?: string; id?: string };
+        if (!payload.command || !payload.id || handledCommandRef.current === payload.id) {
+          return;
+        }
+        handledCommandRef.current = payload.id;
+        void runQuickCommand(payload.command);
+      } catch {
+        // Ignore malformed command payloads.
+      }
+    };
+
+    const triggerFromCustomEvent = (event: Event) => {
+      const custom = event as CustomEvent<{ command?: string; id?: string }>;
+      const payload = custom.detail;
+      if (!payload?.command || !payload?.id || handledCommandRef.current === payload.id) {
+        return;
+      }
+      handledCommandRef.current = payload.id;
+      void runQuickCommand(payload.command);
+    };
+
+    triggerFromLocation();
+    window.addEventListener("hashchange", triggerFromLocation);
+    window.addEventListener("storage", triggerFromStorage);
+    window.addEventListener("asset-eval-command", triggerFromCustomEvent);
+
+    return () => {
+      window.removeEventListener("hashchange", triggerFromLocation);
+      window.removeEventListener("storage", triggerFromStorage);
+      window.removeEventListener("asset-eval-command", triggerFromCustomEvent);
+    };
   }, [officeState.isReady]);
 
   useEffect(() => {

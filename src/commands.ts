@@ -1,35 +1,38 @@
 type RibbonEvent = Office.AddinCommands.Event;
 
-function writeSelectedText(text: string): Promise<void> {
-  return new Promise((resolve, reject) => {
-    Office.context.document.setSelectedDataAsync(text, (result) => {
-      if (result.status === Office.AsyncResultStatus.Succeeded) {
-        resolve();
-        return;
-      }
-      reject(new Error(result.error?.message ?? "写入失败"));
-    });
-  });
-}
+const COMMAND_EVENT_KEY = "asset-eval-command-event";
 
-async function safeWriteSelectedText(text: string): Promise<void> {
-  try {
-    await writeSelectedText(text);
-  } catch {
-    // Swallow write failures in command runtime to prevent debug window popups.
+type CommandName =
+  | "health"
+  | "health-verbose"
+  | "scan"
+  | "scan-preview"
+  | "stamp"
+  | "stamp-iso"
+  | "word-stamp";
+
+function dispatchCommand(command: CommandName): void {
+  const payload = {
+    command,
+    id: `${Date.now()}-${Math.random().toString(16).slice(2)}`
+  };
+  localStorage.setItem(COMMAND_EVENT_KEY, JSON.stringify(payload));
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("asset-eval-command", { detail: payload }));
   }
 }
 
 async function runHealthCheckFromRibbon(event: RibbonEvent): Promise<void> {
   try {
-    const response = await fetch("/api/health");
-    const payload = await response.json();
-    const text = response.ok
-      ? `健康检查通过: ${payload.service ?? "local-service"} / ${payload.port ?? "-"} / ${payload.timestamp ?? ""}`
-      : `健康检查失败: HTTP ${response.status}`;
-    await safeWriteSelectedText(text);
-  } catch (error) {
-    await safeWriteSelectedText(`健康检查异常: ${error instanceof Error ? error.message : "unknown error"}`);
+    dispatchCommand("health");
+  } finally {
+    event.completed();
+  }
+}
+
+async function runHealthCheckVerboseFromRibbon(event: RibbonEvent): Promise<void> {
+  try {
+    dispatchCommand("health-verbose");
   } finally {
     event.completed();
   }
@@ -37,24 +40,15 @@ async function runHealthCheckFromRibbon(event: RibbonEvent): Promise<void> {
 
 async function scanProjectFromRibbon(event: RibbonEvent): Promise<void> {
   try {
-    const pathResponse = await fetch("/api/project/default-path");
-    const pathPayload = await pathResponse.json();
-    const inputDir = pathPayload?.data?.defaultInputDir;
+    dispatchCommand("scan");
+  } finally {
+    event.completed();
+  }
+}
 
-    const response = await fetch("/api/project/analyze", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ inputDir }),
-    });
-    const payload = await response.json();
-    const text = response.ok
-      ? `资料扫描: ${payload.fileCount ?? 0} 个文件`
-      : `资料扫描失败: ${payload.error ?? "SCAN_FAILED"}`;
-    await safeWriteSelectedText(text);
-  } catch (error) {
-    await safeWriteSelectedText(`资料扫描异常: ${error instanceof Error ? error.message : "unknown error"}`);
+async function scanProjectPreviewFromRibbon(event: RibbonEvent): Promise<void> {
+  try {
+    dispatchCommand("scan-preview");
   } finally {
     event.completed();
   }
@@ -62,10 +56,15 @@ async function scanProjectFromRibbon(event: RibbonEvent): Promise<void> {
 
 async function writeExcelStampFromRibbon(event: RibbonEvent): Promise<void> {
   try {
-    const timestamp = new Date().toLocaleString();
-    await safeWriteSelectedText(`资产评估助手打点: ${timestamp}`);
-  } catch (error) {
-    await safeWriteSelectedText(`写入时间戳失败: ${error instanceof Error ? error.message : "unknown error"}`);
+    dispatchCommand("stamp");
+  } finally {
+    event.completed();
+  }
+}
+
+async function writeExcelIsoStampFromRibbon(event: RibbonEvent): Promise<void> {
+  try {
+    dispatchCommand("stamp-iso");
   } finally {
     event.completed();
   }
@@ -73,10 +72,7 @@ async function writeExcelStampFromRibbon(event: RibbonEvent): Promise<void> {
 
 async function insertWordStampFromRibbon(event: RibbonEvent): Promise<void> {
   try {
-    const timestamp = new Date().toLocaleString();
-    await safeWriteSelectedText(`资产评估助手测试标记: ${timestamp}`);
-  } catch (error) {
-    await safeWriteSelectedText(`Word 插入失败: ${error instanceof Error ? error.message : "unknown error"}`);
+    dispatchCommand("word-stamp");
   } finally {
     event.completed();
   }
@@ -84,7 +80,10 @@ async function insertWordStampFromRibbon(event: RibbonEvent): Promise<void> {
 
 Office.onReady(() => {
   Office.actions.associate("runHealthCheckFromRibbon", runHealthCheckFromRibbon);
+  Office.actions.associate("runHealthCheckVerboseFromRibbon", runHealthCheckVerboseFromRibbon);
   Office.actions.associate("scanProjectFromRibbon", scanProjectFromRibbon);
+  Office.actions.associate("scanProjectPreviewFromRibbon", scanProjectPreviewFromRibbon);
   Office.actions.associate("writeExcelStampFromRibbon", writeExcelStampFromRibbon);
+  Office.actions.associate("writeExcelIsoStampFromRibbon", writeExcelIsoStampFromRibbon);
   Office.actions.associate("insertWordStampFromRibbon", insertWordStampFromRibbon);
 });

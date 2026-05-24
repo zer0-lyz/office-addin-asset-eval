@@ -102,6 +102,29 @@
         "git branch --list 显示分支 main/ws-ui/ws-api/ws-word"
       ],
       "next_action": "把不同任务对话分别绑定到对应 worktree 目录，按节点机制并行推进"
+    },
+    {
+      "node_id": "N-20260524-005",
+      "title": "Sally 路线重构（单运行时命令总线）",
+      "workstream": "WS1/WS5",
+      "owner": "本窗口",
+      "status": "待验证",
+      "started_at": "2026-05-24 10:48",
+      "acceptance": "点击测试中心子命令时不刷新右侧任务窗格，且不再弹出独立开发者窗口",
+      "artifacts": [
+        "manifest.xml",
+        "manifest.local.xml",
+        "src/main.tsx",
+        "src/commands.ts",
+        "src/App.tsx"
+      ],
+      "evidence": [
+        "manifest 版本提升到 1.0.6.0，资源版本戳更新至 v=20260524b4",
+        "FunctionFile 已切换为 Taskpane.Url，子命令恢复 ExecuteFunction",
+        "npm run build 通过",
+        "npm run validate:manifest 通过"
+      ],
+      "next_action": "用户在 Excel 实机验证“不刷新 + 不弹开发者窗口”双目标是否同时满足"
     }
   ]
 }

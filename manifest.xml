@@ -5,13 +5,13 @@
   xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
   xsi:type="TaskPaneApp">
   <Id>1c92cf38-af35-44d8-9de2-4f2713d2ce79</Id>
-  <Version>1.0.1.0</Version>
+  <Version>1.0.6.0</Version>
   <ProviderName>Zer0y</ProviderName>
   <DefaultLocale>zh-CN</DefaultLocale>
   <DisplayName DefaultValue="资产评估助手" />
   <Description DefaultValue="用于 Word 和 Excel 的资产评估明细表辅助任务窗格。" />
-  <IconUrl DefaultValue="https://localhost:3000/assets/icon-32.png?v=20260524" />
-  <HighResolutionIconUrl DefaultValue="https://localhost:3000/assets/icon-80.png?v=20260524" />
+  <IconUrl DefaultValue="https://localhost:3000/assets/icon-32.png?v=20260524b4" />
+  <HighResolutionIconUrl DefaultValue="https://localhost:3000/assets/icon-80.png?v=20260524b4" />
   <SupportUrl DefaultValue="https://localhost:3000" />
   <AppDomains>
     <AppDomain>https://localhost:3000</AppDomain>
@@ -21,13 +21,14 @@
     <Host Name="Workbook" />
   </Hosts>
   <DefaultSettings>
-    <SourceLocation DefaultValue="https://localhost:3000/index.html?v=20260524" />
+    <SourceLocation DefaultValue="https://localhost:3000/index.html?v=20260524b4" />
   </DefaultSettings>
   <Permissions>ReadWriteDocument</Permissions>
   <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
     <Hosts>
       <Host xsi:type="Document">
         <DesktopFormFactor>
+          <FunctionFile resid="Taskpane.Url" />
           <ExtensionPoint xsi:type="PrimaryCommandSurface">
             <CustomTab id="AssetEvaluation.CustomTab">
               <Group id="AssetEvaluation.Group.Word">
@@ -72,9 +73,8 @@
                     <bt:Image size="32" resid="Icon.WordStamp.32" />
                     <bt:Image size="80" resid="Icon.WordStamp.80" />
                   </Icon>
-                  <Action xsi:type="ShowTaskpane">
-                    <TaskpaneId>Office.AutoShowTaskpaneWithDocument</TaskpaneId>
-                    <SourceLocation resid="Taskpane.Url.WordStamp" />
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>insertWordStampFromRibbon</FunctionName>
                   </Action>
                 </Control>
               </Group>
@@ -85,6 +85,7 @@
       </Host>
       <Host xsi:type="Workbook">
         <DesktopFormFactor>
+          <FunctionFile resid="Taskpane.Url" />
           <ExtensionPoint xsi:type="PrimaryCommandSurface">
             <CustomTab id="AssetEvaluation.CustomTab">
               <Group id="AssetEvaluation.Group.Excel">
@@ -118,53 +119,109 @@
                   <bt:Image size="32" resid="Icon.32" />
                   <bt:Image size="80" resid="Icon.80" />
                 </Icon>
-                <Control xsi:type="Button" id="AssetEvaluation.ExcelHealthButton">
-                  <Label resid="ExcelHealth.Label" />
+                <Control xsi:type="Menu" id="AssetEvaluation.ExcelTestHubMenu">
+                  <Label resid="ExcelTestHubMenu.Label" />
                   <Supertip>
-                    <Title resid="ExcelHealth.Label" />
-                    <Description resid="ExcelHealth.Description" />
+                    <Title resid="ExcelTestHubMenu.Label" />
+                    <Description resid="ExcelTestHubMenu.Description" />
                   </Supertip>
                   <Icon>
                     <bt:Image size="16" resid="Icon.Health.16" />
                     <bt:Image size="32" resid="Icon.Health.32" />
                     <bt:Image size="80" resid="Icon.Health.80" />
                   </Icon>
-                  <Action xsi:type="ShowTaskpane">
-                    <TaskpaneId>Office.AutoShowTaskpaneWithDocument</TaskpaneId>
-                    <SourceLocation resid="Taskpane.Url.Health" />
-                  </Action>
-                </Control>
-                <Control xsi:type="Button" id="AssetEvaluation.ExcelScanButton">
-                  <Label resid="ExcelScan.Label" />
-                  <Supertip>
-                    <Title resid="ExcelScan.Label" />
-                    <Description resid="ExcelScan.Description" />
-                  </Supertip>
-                  <Icon>
-                    <bt:Image size="16" resid="Icon.Scan.16" />
-                    <bt:Image size="32" resid="Icon.Scan.32" />
-                    <bt:Image size="80" resid="Icon.Scan.80" />
-                  </Icon>
-                  <Action xsi:type="ShowTaskpane">
-                    <TaskpaneId>Office.AutoShowTaskpaneWithDocument</TaskpaneId>
-                    <SourceLocation resid="Taskpane.Url.Scan" />
-                  </Action>
-                </Control>
-                <Control xsi:type="Button" id="AssetEvaluation.ExcelStampButton">
-                  <Label resid="ExcelStamp.Label" />
-                  <Supertip>
-                    <Title resid="ExcelStamp.Label" />
-                    <Description resid="ExcelStamp.Description" />
-                  </Supertip>
-                  <Icon>
-                    <bt:Image size="16" resid="Icon.Stamp.16" />
-                    <bt:Image size="32" resid="Icon.Stamp.32" />
-                    <bt:Image size="80" resid="Icon.Stamp.80" />
-                  </Icon>
-                  <Action xsi:type="ShowTaskpane">
-                    <TaskpaneId>Office.AutoShowTaskpaneWithDocument</TaskpaneId>
-                    <SourceLocation resid="Taskpane.Url.Stamp" />
-                  </Action>
+                  <Items>
+                    <Item id="AssetEvaluation.ExcelHealthButton">
+                      <Label resid="ExcelLayerHealth.Label" />
+                      <Supertip>
+                        <Title resid="ExcelLayerHealth.Label" />
+                        <Description resid="ExcelHealth.Description" />
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Icon.Health.16" />
+                        <bt:Image size="32" resid="Icon.Health.32" />
+                        <bt:Image size="80" resid="Icon.Health.80" />
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>runHealthCheckFromRibbon</FunctionName>
+                      </Action>
+                    </Item>
+                    <Item id="AssetEvaluation.ExcelHealthVerboseButton">
+                      <Label resid="ExcelLayerHealthVerbose.Label" />
+                      <Supertip>
+                        <Title resid="ExcelLayerHealthVerbose.Label" />
+                        <Description resid="ExcelHealthVerbose.Description" />
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Icon.Health.16" />
+                        <bt:Image size="32" resid="Icon.Health.32" />
+                        <bt:Image size="80" resid="Icon.Health.80" />
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>runHealthCheckVerboseFromRibbon</FunctionName>
+                      </Action>
+                    </Item>
+                    <Item id="AssetEvaluation.ExcelScanButton">
+                      <Label resid="ExcelLayerScan.Label" />
+                      <Supertip>
+                        <Title resid="ExcelLayerScan.Label" />
+                        <Description resid="ExcelScan.Description" />
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Icon.Scan.16" />
+                        <bt:Image size="32" resid="Icon.Scan.32" />
+                        <bt:Image size="80" resid="Icon.Scan.80" />
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>scanProjectFromRibbon</FunctionName>
+                      </Action>
+                    </Item>
+                    <Item id="AssetEvaluation.ExcelScanPreviewButton">
+                      <Label resid="ExcelLayerScanPreview.Label" />
+                      <Supertip>
+                        <Title resid="ExcelLayerScanPreview.Label" />
+                        <Description resid="ExcelScanPreview.Description" />
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Icon.Scan.16" />
+                        <bt:Image size="32" resid="Icon.Scan.32" />
+                        <bt:Image size="80" resid="Icon.Scan.80" />
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>scanProjectPreviewFromRibbon</FunctionName>
+                      </Action>
+                    </Item>
+                    <Item id="AssetEvaluation.ExcelStampButton">
+                      <Label resid="ExcelLayerStamp.Label" />
+                      <Supertip>
+                        <Title resid="ExcelLayerStamp.Label" />
+                        <Description resid="ExcelStamp.Description" />
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Icon.Stamp.16" />
+                        <bt:Image size="32" resid="Icon.Stamp.32" />
+                        <bt:Image size="80" resid="Icon.Stamp.80" />
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>writeExcelStampFromRibbon</FunctionName>
+                      </Action>
+                    </Item>
+                    <Item id="AssetEvaluation.ExcelStampIsoButton">
+                      <Label resid="ExcelLayerStampIso.Label" />
+                      <Supertip>
+                        <Title resid="ExcelLayerStampIso.Label" />
+                        <Description resid="ExcelStampIso.Description" />
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Icon.Stamp.16" />
+                        <bt:Image size="32" resid="Icon.Stamp.32" />
+                        <bt:Image size="80" resid="Icon.Stamp.80" />
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>writeExcelIsoStampFromRibbon</FunctionName>
+                      </Action>
+                    </Item>
+                  </Items>
                 </Control>
               </Group>
               <Label resid="CustomTab.Label" />
@@ -175,29 +232,33 @@
     </Hosts>
     <Resources>
       <bt:Images>
-        <bt:Image id="Icon.16" DefaultValue="https://localhost:3000/assets/icon-16.png?v=20260524" />
-        <bt:Image id="Icon.32" DefaultValue="https://localhost:3000/assets/icon-32.png?v=20260524" />
-        <bt:Image id="Icon.80" DefaultValue="https://localhost:3000/assets/icon-80.png?v=20260524" />
-        <bt:Image id="Icon.Health.16" DefaultValue="https://localhost:3000/assets/icon-health-16.png?v=20260524" />
-        <bt:Image id="Icon.Health.32" DefaultValue="https://localhost:3000/assets/icon-health-32.png?v=20260524" />
-        <bt:Image id="Icon.Health.80" DefaultValue="https://localhost:3000/assets/icon-health-80.png?v=20260524" />
-        <bt:Image id="Icon.Scan.16" DefaultValue="https://localhost:3000/assets/icon-scan-16.png?v=20260524" />
-        <bt:Image id="Icon.Scan.32" DefaultValue="https://localhost:3000/assets/icon-scan-32.png?v=20260524" />
-        <bt:Image id="Icon.Scan.80" DefaultValue="https://localhost:3000/assets/icon-scan-80.png?v=20260524" />
-        <bt:Image id="Icon.Stamp.16" DefaultValue="https://localhost:3000/assets/icon-stamp-16.png?v=20260524" />
-        <bt:Image id="Icon.Stamp.32" DefaultValue="https://localhost:3000/assets/icon-stamp-32.png?v=20260524" />
-        <bt:Image id="Icon.Stamp.80" DefaultValue="https://localhost:3000/assets/icon-stamp-80.png?v=20260524" />
-        <bt:Image id="Icon.WordStamp.16" DefaultValue="https://localhost:3000/assets/icon-word-stamp-16.png?v=20260524" />
-        <bt:Image id="Icon.WordStamp.32" DefaultValue="https://localhost:3000/assets/icon-word-stamp-32.png?v=20260524" />
-        <bt:Image id="Icon.WordStamp.80" DefaultValue="https://localhost:3000/assets/icon-word-stamp-80.png?v=20260524" />
+        <bt:Image id="Icon.16" DefaultValue="https://localhost:3000/assets/icon-16.png?v=20260524b4" />
+        <bt:Image id="Icon.32" DefaultValue="https://localhost:3000/assets/icon-32.png?v=20260524b4" />
+        <bt:Image id="Icon.80" DefaultValue="https://localhost:3000/assets/icon-80.png?v=20260524b4" />
+        <bt:Image id="Icon.Health.16" DefaultValue="https://localhost:3000/assets/icon-health-16.png?v=20260524b4" />
+        <bt:Image id="Icon.Health.32" DefaultValue="https://localhost:3000/assets/icon-health-32.png?v=20260524b4" />
+        <bt:Image id="Icon.Health.80" DefaultValue="https://localhost:3000/assets/icon-health-80.png?v=20260524b4" />
+        <bt:Image id="Icon.Scan.16" DefaultValue="https://localhost:3000/assets/icon-scan-16.png?v=20260524b4" />
+        <bt:Image id="Icon.Scan.32" DefaultValue="https://localhost:3000/assets/icon-scan-32.png?v=20260524b4" />
+        <bt:Image id="Icon.Scan.80" DefaultValue="https://localhost:3000/assets/icon-scan-80.png?v=20260524b4" />
+        <bt:Image id="Icon.Stamp.16" DefaultValue="https://localhost:3000/assets/icon-stamp-16.png?v=20260524b4" />
+        <bt:Image id="Icon.Stamp.32" DefaultValue="https://localhost:3000/assets/icon-stamp-32.png?v=20260524b4" />
+        <bt:Image id="Icon.Stamp.80" DefaultValue="https://localhost:3000/assets/icon-stamp-80.png?v=20260524b4" />
+        <bt:Image id="Icon.WordStamp.16" DefaultValue="https://localhost:3000/assets/icon-word-stamp-16.png?v=20260524b4" />
+        <bt:Image id="Icon.WordStamp.32" DefaultValue="https://localhost:3000/assets/icon-word-stamp-32.png?v=20260524b4" />
+        <bt:Image id="Icon.WordStamp.80" DefaultValue="https://localhost:3000/assets/icon-word-stamp-80.png?v=20260524b4" />
       </bt:Images>
       <bt:Urls>
         <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://localhost:3000" />
-        <bt:Url id="Taskpane.Url" DefaultValue="https://localhost:3000/index.html?v=20260524" />
-        <bt:Url id="Taskpane.Url.Health" DefaultValue="https://localhost:3000/index.html?v=20260524&amp;cmd=health" />
-        <bt:Url id="Taskpane.Url.Scan" DefaultValue="https://localhost:3000/index.html?v=20260524&amp;cmd=scan" />
-        <bt:Url id="Taskpane.Url.Stamp" DefaultValue="https://localhost:3000/index.html?v=20260524&amp;cmd=stamp" />
-        <bt:Url id="Taskpane.Url.WordStamp" DefaultValue="https://localhost:3000/index.html?v=20260524&amp;cmd=word-stamp" />
+        <bt:Url id="Taskpane.Commands.Url" DefaultValue="https://localhost:3000/commands.html?v=20260524b4" />
+        <bt:Url id="Taskpane.Url" DefaultValue="https://localhost:3000/index.html?v=20260524b4" />
+        <bt:Url id="Taskpane.Url.Health" DefaultValue="https://localhost:3000/index.html?v=20260524b4#cmd=health" />
+        <bt:Url id="Taskpane.Url.HealthVerbose" DefaultValue="https://localhost:3000/index.html?v=20260524b4#cmd=health-verbose" />
+        <bt:Url id="Taskpane.Url.Scan" DefaultValue="https://localhost:3000/index.html?v=20260524b4#cmd=scan" />
+        <bt:Url id="Taskpane.Url.ScanPreview" DefaultValue="https://localhost:3000/index.html?v=20260524b4#cmd=scan-preview" />
+        <bt:Url id="Taskpane.Url.Stamp" DefaultValue="https://localhost:3000/index.html?v=20260524b4#cmd=stamp" />
+        <bt:Url id="Taskpane.Url.StampIso" DefaultValue="https://localhost:3000/index.html?v=20260524b4#cmd=stamp-iso" />
+        <bt:Url id="Taskpane.Url.WordStamp" DefaultValue="https://localhost:3000/index.html?v=20260524b4#cmd=word-stamp" />
       </bt:Urls>
       <bt:ShortStrings>
         <bt:String id="GetStarted.Title" DefaultValue="启动资产评估助手" />
@@ -206,16 +267,36 @@
         <bt:String id="QuickActionsGroupLabel" DefaultValue="快速操作" />
         <bt:String id="TaskpaneButton.Label" DefaultValue="◆ 打开助手" />
         <bt:String id="ExcelHealth.Label" DefaultValue="◆ 健康检查" />
+        <bt:String id="ExcelHealthVerbose.Label" DefaultValue="◆ 健康检查(详细)" />
         <bt:String id="ExcelScan.Label" DefaultValue="◆ 资料扫描" />
+        <bt:String id="ExcelScanPreview.Label" DefaultValue="◆ 资料扫描(预览)" />
         <bt:String id="ExcelStamp.Label" DefaultValue="◆ 写入时间戳" />
+        <bt:String id="ExcelStampIso.Label" DefaultValue="◆ 写入 ISO 时间" />
+        <bt:String id="ExcelTestHubMenu.Label" DefaultValue="测试中心" />
+        <bt:String id="ExcelLayerHealth.Label" DefaultValue="服务 > 健康检查" />
+        <bt:String id="ExcelLayerHealthVerbose.Label" DefaultValue="服务 > 健康检查(详细)" />
+        <bt:String id="ExcelLayerScan.Label" DefaultValue="扫描 > 资料扫描" />
+        <bt:String id="ExcelLayerScanPreview.Label" DefaultValue="扫描 > 资料扫描(预览)" />
+        <bt:String id="ExcelLayerStamp.Label" DefaultValue="写入 > 写入时间戳" />
+        <bt:String id="ExcelLayerStampIso.Label" DefaultValue="写入 > 写入 ISO 时间" />
+        <bt:String id="ExcelServiceMenu.Label" DefaultValue="H 服务测试" />
+        <bt:String id="ExcelScanMenu.Label" DefaultValue="S 扫描测试" />
+        <bt:String id="ExcelWriteMenu.Label" DefaultValue="T 写入测试" />
         <bt:String id="WordInsertStamp.Label" DefaultValue="◆ 插入测试标记" />
       </bt:ShortStrings>
       <bt:LongStrings>
         <bt:String id="GetStarted.Description" DefaultValue="打开任务窗格，查看资产评估助手的本地侧载界面。" />
         <bt:String id="TaskpaneButton.Description" DefaultValue="打开资产评估助手任务窗格。" />
         <bt:String id="ExcelHealth.Description" DefaultValue="调用本地服务健康检查，并把结果写到当前选区。" />
+        <bt:String id="ExcelHealthVerbose.Description" DefaultValue="写入包含时间与宿主信息的详细健康检查结果。" />
         <bt:String id="ExcelScan.Description" DefaultValue="扫描默认测试目录，并把结果摘要写到当前选区。" />
+        <bt:String id="ExcelScanPreview.Description" DefaultValue="扫描并写入前 3 个文件名预览。" />
         <bt:String id="ExcelStamp.Description" DefaultValue="把当前时间写入选区，用于快速打点。" />
+        <bt:String id="ExcelStampIso.Description" DefaultValue="把 ISO 时间写入选区，便于机器解析。" />
+        <bt:String id="ExcelTestHubMenu.Description" DefaultValue="展开分层测试功能列表。" />
+        <bt:String id="ExcelServiceMenu.Description" DefaultValue="展开服务测试二级功能。" />
+        <bt:String id="ExcelScanMenu.Description" DefaultValue="展开扫描测试二级功能。" />
+        <bt:String id="ExcelWriteMenu.Description" DefaultValue="展开写入测试二级功能。" />
         <bt:String id="WordInsertStamp.Description" DefaultValue="在 Word 当前选区插入测试标记。" />
       </bt:LongStrings>
     </Resources>
