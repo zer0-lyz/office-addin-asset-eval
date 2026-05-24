@@ -22,6 +22,24 @@ type ServiceState = {
 };
 
 const COMMAND_EVENT_KEY = "asset-eval-command-event";
+const LOCAL_SERVICE_HINT = "请先启动本地服务（npm run service），再重试。";
+
+function normalizeErrorMessage(input: unknown): string {
+  const raw = input instanceof Error ? input.message : String(input ?? "");
+  const lower = raw.toLowerCase();
+  if (
+    lower.includes("failed to fetch") ||
+    lower.includes("networkerror") ||
+    lower.includes("load failed") ||
+    lower.includes("string did not match the expected pattern")
+  ) {
+    return LOCAL_SERVICE_HINT;
+  }
+  if (!raw.trim()) {
+    return "未知错误";
+  }
+  return raw;
+}
 
 export default function App() {
   const handledCommandRef = useRef<string | null>(null);
@@ -71,10 +89,16 @@ export default function App() {
         });
       });
 
+    const apiBase =
+      typeof window !== "undefined" && /^https?:\/\//.test(window.location.origin)
+        ? window.location.origin
+        : "https://localhost:3000";
+    const apiUrl = (path: string) => `${apiBase}${path}`;
+
     const runQuickCommand = async (cmd: string) => {
       try {
         if (cmd === "health") {
-          const response = await fetch("/api/health");
+          const response = await fetch(apiUrl("/api/health"));
           const payload = await response.json();
           const text = response.ok
             ? `健康检查通过: ${payload.service ?? "local-service"} / ${payload.port ?? "-"} / ${payload.timestamp ?? ""}`
@@ -84,7 +108,7 @@ export default function App() {
         }
 
         if (cmd === "health-verbose") {
-          const response = await fetch("/api/health");
+          const response = await fetch(apiUrl("/api/health"));
           const payload = await response.json();
           const hostText = `${officeState.host}/${officeState.platform}`;
           const text = response.ok
@@ -95,11 +119,11 @@ export default function App() {
         }
 
         if (cmd === "scan") {
-          const pathResponse = await fetch("/api/project/default-path");
+          const pathResponse = await fetch(apiUrl("/api/project/default-path"));
           const pathPayload = await pathResponse.json();
           const inputDir = pathPayload?.data?.defaultInputDir;
 
-          const response = await fetch("/api/project/analyze", {
+          const response = await fetch(apiUrl("/api/project/analyze"), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ inputDir })
@@ -113,10 +137,10 @@ export default function App() {
         }
 
         if (cmd === "scan-preview") {
-          const pathResponse = await fetch("/api/project/default-path");
+          const pathResponse = await fetch(apiUrl("/api/project/default-path"));
           const pathPayload = await pathResponse.json();
           const inputDir = pathPayload?.data?.defaultInputDir;
-          const response = await fetch("/api/project/analyze", {
+          const response = await fetch(apiUrl("/api/project/analyze"), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ inputDir })
@@ -146,7 +170,8 @@ export default function App() {
           await writeSelectedText(`资产评估助手测试标记: ${new Date().toLocaleString()}`);
         }
       } catch (error) {
-        await writeSelectedText(`命令执行失败: ${error instanceof Error ? error.message : "unknown error"}`);
+        const reason = normalizeErrorMessage(error);
+        await writeSelectedText(`命令执行失败：${reason}`);
       }
     };
 
@@ -216,11 +241,12 @@ export default function App() {
         });
       } catch (error) {
         if (cancelled) return;
+        const detail = normalizeErrorMessage(error);
         setServiceState({
           ok: false,
           loading: false,
           message: "本地服务未连接",
-          detail: error instanceof Error ? error.message : "请先运行 npm run service"
+          detail
         });
       }
     }

@@ -178,4 +178,11 @@ gantt
   - `src/commands.ts` 追加 `CustomEvent` 分发，`src/App.tsx` 监听同页事件。
 - 当前版本：`manifest*.xml` 已提升至 `1.0.6.0`（`v=20260524b4`）。
 - 构建与清单校验：`npm run build` 通过、`npm run validate:manifest` 通过。
-- 节点入账：`N-20260524-005`（状态：`待验证`）。
+- 节点入账：`N-20260524-005`（状态：`已完成`，用户实机反馈：可以了）。
+
+### 2026-05-24 命令返回文案优化
+
+- 已完成命令执行异常文案清洗：不再回显底层英文 pattern 错误。
+- `src/App.tsx` 与 `src/components/FeatureGrid.tsx` 新增错误归一化映射与本地服务引导文案。
+- API 请求统一走绝对地址拼接，减少 Office 宿主上下文差异导致的 fetch 异常。
+- 节点入账：`N-20260524-006`（状态：`已完成`）。

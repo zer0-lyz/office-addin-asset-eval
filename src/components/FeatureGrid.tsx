@@ -14,6 +14,21 @@ const FEATURES = [
   { key: "excel-selection", title: "Excel 选区回显", description: "把当前选区内容写入结果区，验证读写链路。" },
   { key: "word-insert", title: "Word 插入测试", description: "在 Word 当前选区插入一段测试标记。" },
 ];
+const LOCAL_SERVICE_HINT = "请先启动本地服务（npm run service），再重试。";
+
+function normalizeErrorMessage(input: unknown): string {
+  const raw = input instanceof Error ? input.message : String(input ?? "");
+  const lower = raw.toLowerCase();
+  if (
+    lower.includes("failed to fetch") ||
+    lower.includes("networkerror") ||
+    lower.includes("load failed") ||
+    lower.includes("string did not match the expected pattern")
+  ) {
+    return LOCAL_SERVICE_HINT;
+  }
+  return raw.trim() ? raw : "执行测试失败";
+}
 
 const gridStyle: CSSProperties = {
   display: "grid",
@@ -78,10 +93,15 @@ export function FeatureGrid() {
     async (key: string) => {
       setRunningKey(key);
       setError(null);
+      const apiBase =
+        typeof window !== "undefined" && /^https?:\/\//.test(window.location.origin)
+          ? window.location.origin
+          : "https://localhost:3000";
+      const apiUrl = (path: string) => `${apiBase}${path}`;
 
       try {
         if (key === "service-health") {
-          const response = await fetch("/api/health");
+          const response = await fetch(apiUrl("/api/health"));
           const payload = (await response.json()) as ServiceHealthInfo;
           updateResult(
             key,
@@ -94,13 +114,13 @@ export function FeatureGrid() {
         }
 
         if (key === "project-analyze") {
-          const defaultPathResponse = await fetch("/api/project/default-path");
+          const defaultPathResponse = await fetch(apiUrl("/api/project/default-path"));
           const defaultPathPayload = (await defaultPathResponse.json()) as {
             ok: boolean;
             data?: { defaultInputDir?: string };
           };
           const inputDir = defaultPathPayload.data?.defaultInputDir;
-          const analyzeResponse = await fetch("/api/project/analyze", {
+          const analyzeResponse = await fetch(apiUrl("/api/project/analyze"), {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
@@ -146,7 +166,7 @@ export function FeatureGrid() {
 
         throw new Error("未知测试项");
       } catch (runError) {
-        setError(runError instanceof Error ? runError.message : "执行测试失败");
+        setError(normalizeErrorMessage(runError));
       } finally {
         setRunningKey(null);
       }

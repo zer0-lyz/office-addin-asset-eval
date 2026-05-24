@@ -108,8 +108,9 @@
       "title": "Sally 路线重构（单运行时命令总线）",
       "workstream": "WS1/WS5",
       "owner": "本窗口",
-      "status": "待验证",
+      "status": "已完成",
       "started_at": "2026-05-24 10:48",
+      "finished_at": "2026-05-24 12:35",
       "acceptance": "点击测试中心子命令时不刷新右侧任务窗格，且不再弹出独立开发者窗口",
       "artifacts": [
         "manifest.xml",
@@ -122,9 +123,30 @@
         "manifest 版本提升到 1.0.6.0，资源版本戳更新至 v=20260524b4",
         "FunctionFile 已切换为 Taskpane.Url，子命令恢复 ExecuteFunction",
         "npm run build 通过",
-        "npm run validate:manifest 通过"
+        "npm run validate:manifest 通过",
+        "用户实机反馈：可以了"
       ],
-      "next_action": "用户在 Excel 实机验证“不刷新 + 不弹开发者窗口”双目标是否同时满足"
+      "next_action": "继续优化命令失败文案与本地服务未连接时的用户引导"
+    },
+    {
+      "node_id": "N-20260524-006",
+      "title": "命令错误文案中文化与服务未连接引导",
+      "workstream": "WS5",
+      "owner": "本窗口",
+      "status": "已完成",
+      "started_at": "2026-05-24 12:40",
+      "finished_at": "2026-05-24 12:45",
+      "acceptance": "命令失败不再回显底层英文 pattern 错误，统一展示中文可执行指引",
+      "artifacts": [
+        "src/App.tsx",
+        "src/components/FeatureGrid.tsx"
+      ],
+      "evidence": [
+        "新增 normalizeErrorMessage 映射层",
+        "API 调用改为绝对地址拼接，减少宿主上下文差异",
+        "npm run build 通过"
+      ],
+      "next_action": "主线合并后补一次 Word 宿主同构回归"
     }
   ]
 }
