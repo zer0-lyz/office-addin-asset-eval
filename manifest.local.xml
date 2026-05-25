@@ -10,8 +10,8 @@
   <DefaultLocale>zh-CN</DefaultLocale>
   <DisplayName DefaultValue="资产评估助手" />
   <Description DefaultValue="用于 Word 和 Excel 的资产评估明细表辅助任务窗格。" />
-  <IconUrl DefaultValue="https://localhost:3000/assets/icon-32.png?v=20260524170831" />
-  <HighResolutionIconUrl DefaultValue="https://localhost:3000/assets/icon-80.png?v=20260524170831" />
+  <IconUrl DefaultValue="https://localhost:3000/assets/icon-32.png?v=20260525045500" />
+  <HighResolutionIconUrl DefaultValue="https://localhost:3000/assets/icon-80.png?v=20260525045500" />
   <SupportUrl DefaultValue="https://localhost:3000" />
   <AppDomains>
     <AppDomain>https://localhost:3000</AppDomain>
@@ -26,7 +26,7 @@
     </Sets>
   </Requirements>
   <DefaultSettings>
-    <SourceLocation DefaultValue="https://localhost:3000/index.html?v=20260524170831" />
+    <SourceLocation DefaultValue="https://localhost:3000/index.html?v=20260525045500" />
   </DefaultSettings>
   <Permissions>ReadWriteDocument</Permissions>
   <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
@@ -44,10 +44,10 @@
                   <bt:Image size="80" resid="Icon.80" />
                 </Icon>
                 <Control xsi:type="Button" id="AssetEvaluation.TaskpaneButton.Word">
-                  <Label resid="TaskpaneButton.Label" />
+                  <Label resid="WordTaskpaneButton.Label" />
                   <Supertip>
-                    <Title resid="TaskpaneButton.Label" />
-                    <Description resid="TaskpaneButton.Description" />
+                    <Title resid="WordTaskpaneButton.Label" />
+                    <Description resid="WordTaskpaneButton.Description" />
                   </Supertip>
                   <Icon>
                     <bt:Image size="16" resid="Icon.16" />
@@ -80,6 +80,37 @@
                   </Icon>
                   <Action xsi:type="ExecuteFunction">
                     <FunctionName>insertWordStampFromRibbon</FunctionName>
+                  </Action>
+                </Control>
+                <Control xsi:type="Button" id="AssetEvaluation.WordInsertTableButton">
+                  <Label resid="WordInsertTable.Label" />
+                  <Supertip>
+                    <Title resid="WordInsertTable.Label" />
+                    <Description resid="WordInsertTable.Description" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.Scan.16" />
+                    <bt:Image size="32" resid="Icon.Scan.32" />
+                    <bt:Image size="80" resid="Icon.Scan.80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>insertWordTestTablesFromRibbon</FunctionName>
+                  </Action>
+                </Control>
+                <Control xsi:type="Button" id="AssetEvaluation.WordTableSettingsButton">
+                  <Label resid="WordTableSettings.Label" />
+                  <Supertip>
+                    <Title resid="WordTableSettings.Label" />
+                    <Description resid="WordTableSettings.Description" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.App.16" />
+                    <bt:Image size="32" resid="Icon.App.32" />
+                    <bt:Image size="80" resid="Icon.App.80" />
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>Office.AutoShowTaskpaneWithDocument</TaskpaneId>
+                    <SourceLocation resid="Taskpane.Url" />
                   </Action>
                 </Control>
               </Group>
@@ -217,15 +248,15 @@
       </bt:Images>
       <bt:Urls>
         <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://localhost:3000" />
-        <bt:Url id="Taskpane.Commands.Url" DefaultValue="https://localhost:3000/commands.html?v=20260524170831" />
-        <bt:Url id="Taskpane.Url" DefaultValue="https://localhost:3000/index.html?v=20260524170831" />
-        <bt:Url id="Taskpane.Url.Health" DefaultValue="https://localhost:3000/index.html?v=20260524170831#cmd=health" />
-        <bt:Url id="Taskpane.Url.HealthVerbose" DefaultValue="https://localhost:3000/index.html?v=20260524170831#cmd=health-verbose" />
-        <bt:Url id="Taskpane.Url.Scan" DefaultValue="https://localhost:3000/index.html?v=20260524170831#cmd=scan" />
-        <bt:Url id="Taskpane.Url.ScanPreview" DefaultValue="https://localhost:3000/index.html?v=20260524170831#cmd=scan-preview" />
-        <bt:Url id="Taskpane.Url.Stamp" DefaultValue="https://localhost:3000/index.html?v=20260524170831#cmd=stamp" />
-        <bt:Url id="Taskpane.Url.StampIso" DefaultValue="https://localhost:3000/index.html?v=20260524170831#cmd=stamp-iso" />
-        <bt:Url id="Taskpane.Url.WordStamp" DefaultValue="https://localhost:3000/index.html?v=20260524170831#cmd=word-stamp" />
+        <bt:Url id="Taskpane.Commands.Url" DefaultValue="https://localhost:3000/commands.html?v=20260525045500" />
+        <bt:Url id="Taskpane.Url" DefaultValue="https://localhost:3000/index.html?v=20260525045500" />
+        <bt:Url id="Taskpane.Url.Health" DefaultValue="https://localhost:3000/index.html?v=20260525045500#cmd=health" />
+        <bt:Url id="Taskpane.Url.HealthVerbose" DefaultValue="https://localhost:3000/index.html?v=20260525045500#cmd=health-verbose" />
+        <bt:Url id="Taskpane.Url.Scan" DefaultValue="https://localhost:3000/index.html?v=20260525045500#cmd=scan" />
+        <bt:Url id="Taskpane.Url.ScanPreview" DefaultValue="https://localhost:3000/index.html?v=20260525045500#cmd=scan-preview" />
+        <bt:Url id="Taskpane.Url.Stamp" DefaultValue="https://localhost:3000/index.html?v=20260525045500#cmd=stamp" />
+        <bt:Url id="Taskpane.Url.StampIso" DefaultValue="https://localhost:3000/index.html?v=20260525045500#cmd=stamp-iso" />
+        <bt:Url id="Taskpane.Url.WordStamp" DefaultValue="https://localhost:3000/index.html?v=20260525045500#cmd=word-stamp" />
       </bt:Urls>
       <bt:ShortStrings>
         <bt:String id="GetStarted.Title" DefaultValue="启动资产评估助手" />
@@ -233,6 +264,7 @@
         <bt:String id="GroupLabel" DefaultValue="资产评估助手" />
         <bt:String id="QuickActionsGroupLabel" DefaultValue="Agent 快捷动作" />
         <bt:String id="TaskpaneButton.Label" DefaultValue="◆ 打开助手" />
+        <bt:String id="WordTaskpaneButton.Label" DefaultValue="◆ 打开助手" />
         <bt:String id="ExcelAgentHealth.Label" DefaultValue="◆ 健康检查" />
         <bt:String id="ExcelAgentScan.Label" DefaultValue="◆ 资料扫描" />
         <bt:String id="ExcelAgentSummary.Label" DefaultValue="◆ 执行摘要" />
@@ -241,10 +273,13 @@
         <bt:String id="ExcelScanMenu.Label" DefaultValue="S 扫描测试" />
         <bt:String id="ExcelWriteMenu.Label" DefaultValue="T 写入测试" />
         <bt:String id="WordInsertStamp.Label" DefaultValue="◆ 插入测试标记" />
+        <bt:String id="WordInsertTable.Label" DefaultValue="◆ 插入测试表" />
+        <bt:String id="WordTableSettings.Label" DefaultValue="◆ 表格设置" />
       </bt:ShortStrings>
       <bt:LongStrings>
         <bt:String id="GetStarted.Description" DefaultValue="打开任务窗格，查看资产评估助手的本地侧载界面。" />
         <bt:String id="TaskpaneButton.Description" DefaultValue="打开资产评估助手任务窗格。" />
+        <bt:String id="WordTaskpaneButton.Description" DefaultValue="打开资产评估助手任务窗格。" />
         <bt:String id="ExcelAgentHealth.Description" DefaultValue="调用本地服务健康检查，并把结果写到当前选区。" />
         <bt:String id="ExcelAgentScan.Description" DefaultValue="扫描默认资料目录，并把结果写到当前选区。" />
         <bt:String id="ExcelAgentSummary.Description" DefaultValue="输出扫描摘要，便于快速复核。" />
@@ -253,6 +288,8 @@
         <bt:String id="ExcelScanMenu.Description" DefaultValue="展开扫描测试二级功能。" />
         <bt:String id="ExcelWriteMenu.Description" DefaultValue="展开写入测试二级功能。" />
         <bt:String id="WordInsertStamp.Description" DefaultValue="在 Word 当前选区插入测试标记。" />
+        <bt:String id="WordInsertTable.Description" DefaultValue="在 Word 当前选区插入 3 个随机测试表格。" />
+        <bt:String id="WordTableSettings.Description" DefaultValue="打开表格统一格式设置面板。" />
       </bt:LongStrings>
     </Resources>
   </VersionOverrides>

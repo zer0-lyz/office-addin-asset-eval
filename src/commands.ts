@@ -1,3 +1,5 @@
+import { insertRandomWordTestTables } from "./office";
+
 type RibbonEvent = Office.AddinCommands.Event;
 
 type CommandName =
@@ -7,7 +9,8 @@ type CommandName =
   | "scan-preview"
   | "stamp"
   | "stamp-iso"
-  | "word-stamp";
+  | "word-stamp"
+  | "word-table-test";
 
 const LOCAL_SERVICE_HINT = "请先启动本地服务（npm run service），再重试。";
 const API_BASE = "https://localhost:3000";
@@ -128,7 +131,17 @@ async function runQuickCommand(command: CommandName): Promise<void> {
 
   if (command === "word-stamp") {
     await writeSelectedText(`资产评估助手测试标记: ${new Date().toLocaleString()}`);
+    return;
   }
+
+  if (command === "word-table-test") {
+    const wrote = await insertRandomWordTestTables();
+    if (!wrote) {
+      throw new Error("当前不是 Word 宿主，无法插入测试表格。");
+    }
+    return;
+  }
+
 }
 
 async function runRibbonCommand(command: CommandName, event: RibbonEvent): Promise<void> {
@@ -170,6 +183,10 @@ async function insertWordStampFromRibbon(event: RibbonEvent): Promise<void> {
   await runRibbonCommand("word-stamp", event);
 }
 
+async function insertWordTestTablesFromRibbon(event: RibbonEvent): Promise<void> {
+  await runRibbonCommand("word-table-test", event);
+}
+
 Office.onReady(() => {
   Office.actions.associate("runHealthCheckFromRibbon", runHealthCheckFromRibbon);
   Office.actions.associate("runHealthCheckVerboseFromRibbon", runHealthCheckVerboseFromRibbon);
@@ -178,4 +195,5 @@ Office.onReady(() => {
   Office.actions.associate("writeExcelStampFromRibbon", writeExcelStampFromRibbon);
   Office.actions.associate("writeExcelIsoStampFromRibbon", writeExcelIsoStampFromRibbon);
   Office.actions.associate("insertWordStampFromRibbon", insertWordStampFromRibbon);
+  Office.actions.associate("insertWordTestTablesFromRibbon", insertWordTestTablesFromRibbon);
 });
