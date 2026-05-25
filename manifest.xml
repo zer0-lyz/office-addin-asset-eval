@@ -26,7 +26,7 @@
     </Sets>
   </Requirements>
   <DefaultSettings>
-    <SourceLocation DefaultValue="https://localhost:3000/index.html?v=20260525165500" />
+    <SourceLocation DefaultValue="https://localhost:3000/index.html?v=20260525165500#page=assistant" />
   </DefaultSettings>
   <Permissions>ReadWriteDocument</Permissions>
   <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
@@ -56,7 +56,7 @@
                   </Icon>
                   <Action xsi:type="ShowTaskpane">
                     <TaskpaneId>Office.AutoShowTaskpaneWithDocument</TaskpaneId>
-                    <SourceLocation resid="Taskpane.Url" />
+                    <SourceLocation resid="Taskpane.Url.Assistant" />
                   </Action>
                 </Control>
               </Group>
@@ -110,7 +110,7 @@
                   </Icon>
                   <Action xsi:type="ShowTaskpane">
                     <TaskpaneId>Office.AutoShowTaskpaneWithDocument</TaskpaneId>
-                    <SourceLocation resid="Taskpane.Url" />
+                    <SourceLocation resid="Taskpane.Url.TableSettings" />
                   </Action>
                 </Control>
               </Group>
@@ -121,7 +121,7 @@
       </Host>
       <Host xsi:type="Workbook">
         <Runtimes>
-          <Runtime resid="Taskpane.Url" lifetime="long" />
+          <Runtime resid="Taskpane.Url.Assistant" lifetime="long" />
         </Runtimes>
         <DesktopFormFactor>
           <FunctionFile resid="Taskpane.Commands.Url" />
@@ -147,7 +147,7 @@
                   </Icon>
                   <Action xsi:type="ShowTaskpane">
                     <TaskpaneId>Office.AutoShowTaskpaneWithDocument</TaskpaneId>
-                    <SourceLocation resid="Taskpane.Url" />
+                    <SourceLocation resid="Taskpane.Url.Assistant" />
                   </Action>
                 </Control>
               </Group>
@@ -249,7 +249,9 @@
       <bt:Urls>
         <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://localhost:3000" />
         <bt:Url id="Taskpane.Commands.Url" DefaultValue="https://localhost:3000/commands.html?v=20260525170500" />
-        <bt:Url id="Taskpane.Url" DefaultValue="https://localhost:3000/index.html?v=20260525165500" />
+        <bt:Url id="Taskpane.Url" DefaultValue="https://localhost:3000/index.html?v=20260525165500#page=assistant" />
+        <bt:Url id="Taskpane.Url.Assistant" DefaultValue="https://localhost:3000/index.html?v=20260525165500#page=assistant" />
+        <bt:Url id="Taskpane.Url.TableSettings" DefaultValue="https://localhost:3000/index.html?v=20260525165500#page=table-settings" />
         <bt:Url id="Taskpane.Url.Health" DefaultValue="https://localhost:3000/index.html?v=20260525165500#cmd=health" />
         <bt:Url id="Taskpane.Url.HealthVerbose" DefaultValue="https://localhost:3000/index.html?v=20260525165500#cmd=health-verbose" />
         <bt:Url id="Taskpane.Url.Scan" DefaultValue="https://localhost:3000/index.html?v=20260525165500#cmd=scan" />
