@@ -178,11 +178,11 @@ export async function insertRandomWordTestTables(): Promise<boolean> {
       const values = buildTableValues(theme);
       const table = anchor.insertTable(theme.rowCount, theme.columnCount, Word.InsertLocation.after, values) as Word.Table;
 
-      applyTableTheme(table, theme);
+      await context.sync();
+      await applyTableThemeSafely(context, table, theme);
       anchor = table.getRange("After");
     }
 
-    await context.sync();
     return true;
   });
 }
@@ -267,45 +267,69 @@ function randomToken(seed: string, rowIndex: number, columnIndex: number): strin
   return `${seed.slice(0, 2).toUpperCase()}-${rowIndex}${columnIndex}-${randomPart}`;
 }
 
-function applyTableTheme(table: Word.Table, theme: RandomTableTheme): void {
-  table.title = `${theme.title} ${new Date().toLocaleTimeString("zh-CN", { hour12: false })}`;
-  table.description = "用于测试表格样式、字体、字号和边框的随机样例";
-  table.styleBuiltIn = theme.styleBuiltIn;
-  table.styleBandedRows = true;
-  table.styleBandedColumns = false;
-  table.styleFirstColumn = false;
-  table.styleLastColumn = false;
-  table.styleTotalRow = false;
-  table.alignment = "Centered";
-  table.horizontalAlignment = "Left";
-  table.verticalAlignment = "Top";
-  table.headerRowCount = 1;
-  table.shadingColor = theme.bodyFill;
-  table.width = 420;
-  table.autoFitBehavior("Window");
-  table.setCellPadding("Top", 4);
-  table.setCellPadding("Bottom", 4);
-  table.setCellPadding("Left", 6);
-  table.setCellPadding("Right", 6);
+async function applyTableThemeSafely(
+  context: Word.RequestContext,
+  table: Word.Table,
+  theme: RandomTableTheme,
+): Promise<void> {
+  await syncTableStyleStep(context, `${theme.title}-base`, () => {
+    table.styleBuiltIn = theme.styleBuiltIn;
+    table.styleBandedRows = true;
+    table.styleBandedColumns = false;
+    table.styleFirstColumn = false;
+    table.styleLastColumn = false;
+    table.styleTotalRow = false;
+    table.alignment = "Centered";
+    table.horizontalAlignment = "Left";
+    table.verticalAlignment = "Top";
+    table.headerRowCount = 1;
+    table.shadingColor = theme.bodyFill;
+    table.autoFitBehavior("Window");
+  });
 
-  table.font.name = theme.fontName;
-  table.font.size = theme.fontSize;
-  table.font.color = theme.fontColor;
+  await syncTableStyleStep(context, `${theme.title}-padding`, () => {
+    table.setCellPadding("Top", 4);
+    table.setCellPadding("Bottom", 4);
+    table.setCellPadding("Left", 6);
+    table.setCellPadding("Right", 6);
+  });
 
-  applyTableBorder(table, "Top", theme.borderColor, theme.borderType, theme.borderWidth);
-  applyTableBorder(table, "Left", theme.borderColor, theme.borderType, theme.borderWidth);
-  applyTableBorder(table, "Bottom", theme.borderColor, theme.borderType, theme.borderWidth);
-  applyTableBorder(table, "Right", theme.borderColor, theme.borderType, theme.borderWidth);
-  applyTableBorder(table, "InsideHorizontal", theme.borderColor, theme.borderType, theme.borderWidth);
-  applyTableBorder(table, "InsideVertical", theme.borderColor, theme.borderType, theme.borderWidth);
+  await syncTableStyleStep(context, `${theme.title}-font`, () => {
+    table.font.name = theme.fontName;
+    table.font.size = theme.fontSize;
+    table.font.color = theme.fontColor;
+  });
 
-  const headerRow = table.rows.getFirst();
-  headerRow.font.bold = true;
-  headerRow.font.color = theme.fontColor;
-  headerRow.shadingColor = theme.headerFill;
-  headerRow.horizontalAlignment = "Centered";
-  headerRow.verticalAlignment = "Center";
-  headerRow.preferredHeight = 22;
+  await syncTableStyleStep(context, `${theme.title}-borders`, () => {
+    applyTableBorder(table, "Top", theme.borderColor, theme.borderType, theme.borderWidth);
+    applyTableBorder(table, "Left", theme.borderColor, theme.borderType, theme.borderWidth);
+    applyTableBorder(table, "Bottom", theme.borderColor, theme.borderType, theme.borderWidth);
+    applyTableBorder(table, "Right", theme.borderColor, theme.borderType, theme.borderWidth);
+    applyTableBorder(table, "InsideHorizontal", theme.borderColor, theme.borderType, theme.borderWidth);
+    applyTableBorder(table, "InsideVertical", theme.borderColor, theme.borderType, theme.borderWidth);
+  });
+
+  await syncTableStyleStep(context, `${theme.title}-header`, () => {
+    const headerRow = table.rows.getFirst();
+    headerRow.font.bold = true;
+    headerRow.font.color = theme.fontColor;
+    headerRow.shadingColor = theme.headerFill;
+    headerRow.horizontalAlignment = "Centered";
+    headerRow.verticalAlignment = "Center";
+  });
+}
+
+async function syncTableStyleStep(
+  context: Word.RequestContext,
+  label: string,
+  apply: () => void,
+): Promise<void> {
+  try {
+    apply();
+    await context.sync();
+  } catch (error) {
+    console.warn(`[word-table-test] skip ${label}`, error);
+  }
 }
 
 function applyTableSettingsToTable(table: Word.Table, settings: WordTableFormatSettings): void {

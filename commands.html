@@ -7,13 +7,6 @@
     <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js" data-use-associated-actions-only="1"></script>
   </head>
   <body>
-    <script>
-      (function loadLegacyCommands() {
-        var script = document.createElement("script");
-        script.src = "/commands-legacy.js" + window.location.search;
-        script.defer = true;
-        document.head.appendChild(script);
-      })();
-    </script>
+    <script type="module" src="/src/commands-main.ts"></script>
   </body>
 </html>
