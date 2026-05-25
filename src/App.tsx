@@ -1,6 +1,7 @@
 import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from "react";
 import {
   applyWordTableFormatting,
+  DEFAULT_WORD_TABLE_FORMAT_SETTINGS,
   getWordContext,
   getWordTableContext,
   insertRandomWordTestTables,
@@ -68,25 +69,7 @@ const CELL_ALIGNMENT_OPTIONS = [
   { value: Word.Alignment.justified, label: "Justified" },
 ] as const;
 
-const DEFAULT_SETTINGS: WordTableFormatSettings = {
-  styleBuiltIn: Word.BuiltInStyleName.tableGrid,
-  fontName: "Microsoft YaHei",
-  fontSize: 10.5,
-  fontColor: "#1F2937",
-  headerFill: "#DDEBFA",
-  bodyFill: "#FAFCFF",
-  borderColor: "#4F86C6",
-  borderType: Word.BorderType.single,
-  borderWidth: 1,
-  tableAlignment: Word.Alignment.centered,
-  cellAlignment: Word.Alignment.left,
-  headerRowCount: 1,
-  bandedRows: true,
-  bandedColumns: false,
-  firstColumn: false,
-  lastColumn: false,
-  totalRow: false,
-};
+const DEFAULT_SETTINGS: WordTableFormatSettings = DEFAULT_WORD_TABLE_FORMAT_SETTINGS;
 
 const defaultHostState: OfficeHostState = {
   isReady: false,

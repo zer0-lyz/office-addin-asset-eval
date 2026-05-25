@@ -1,6 +1,10 @@
 import type { WordContextInfo } from "../types/office";
 
 const CONNECTION_TEST_TEXT = "资产评估助手已连接";
+const DEFAULT_TEMPLATE_ROW_HEIGHT_PT = 17.01; // 0.6 cm
+const DEFAULT_TEMPLATE_LINE_SPACING_PT = 12; // Single line spacing baseline
+const DEFAULT_TEMPLATE_FONT_ASCII = "Times New Roman";
+const DEFAULT_TEMPLATE_FONT_EAST_ASIA = "宋体";
 
 export type WordTableApplyScope = "single-table" | "all-tables";
 
@@ -28,6 +32,26 @@ export type WordTableContextInfo = {
   hasTableSelection: boolean;
   selectedTableIndex: number | null;
   tableCount: number;
+};
+
+export const DEFAULT_WORD_TABLE_FORMAT_SETTINGS: WordTableFormatSettings = {
+  styleBuiltIn: Word.BuiltInStyleName.tableGrid,
+  fontName: DEFAULT_TEMPLATE_FONT_EAST_ASIA,
+  fontSize: 9,
+  fontColor: "#000000",
+  headerFill: "#FFFFFF",
+  bodyFill: "#FFFFFF",
+  borderColor: "#000000",
+  borderType: Word.BorderType.single,
+  borderWidth: 1,
+  tableAlignment: Word.Alignment.left,
+  cellAlignment: Word.Alignment.left,
+  headerRowCount: 1,
+  bandedRows: false,
+  bandedColumns: false,
+  firstColumn: false,
+  lastColumn: false,
+  totalRow: false,
 };
 
 type RandomTableTheme = {
@@ -232,6 +256,15 @@ export async function applyWordTableFormatting(
     await context.sync();
 
     for (const table of targetTables) {
+      for (const row of table.rows.items) {
+        row.load("cellCount,values");
+        row.cells.load("items");
+      }
+    }
+
+    await context.sync();
+
+    for (const table of targetTables) {
       applyTableSettingsToTable(table, settings);
     }
 
@@ -248,18 +281,100 @@ export async function applyWordTableFormatting(
   });
 }
 
+export async function applyWordDefaultTableTemplate(): Promise<{ appliedCount: number; message: string }> {
+  if (typeof Word === "undefined") {
+    return {
+      appliedCount: 0,
+      message: "当前不是 Word 宿主。"
+    };
+  }
+
+  return Word.run(async (context) => {
+    const tables = context.document.body.tables;
+    tables.load("items,rowCount");
+    await context.sync();
+
+    if (tables.items.length === 0) {
+      return {
+        appliedCount: 0,
+        message: "当前文档里没有可应用的表格。"
+      };
+    }
+
+    for (const table of tables.items) {
+      table.rows.load("items");
+    }
+    await context.sync();
+
+    let appliedCount = 0;
+    const errors: string[] = [];
+
+    for (let index = 0; index < tables.items.length; index += 1) {
+      const table = tables.items[index];
+      try {
+        for (const row of table.rows.items) {
+          row.load("rowIndex,cellCount,values");
+          row.cells.load("items");
+        }
+        await context.sync();
+
+        applyDefaultTemplateToTable(table);
+        await context.sync();
+        appliedCount += 1;
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : String(error ?? "未知错误");
+        errors.push(`第 ${index + 1} 个表格：${reason}`);
+      }
+    }
+
+    if (errors.length > 0) {
+      const top = errors.slice(0, 2).join("；");
+      return {
+        appliedCount,
+        message: `已应用 ${appliedCount}/${tables.items.length} 个表格。部分失败：${top}`
+      };
+    }
+
+    return {
+      appliedCount,
+      message: `已按默认模板应用到全文 ${appliedCount} 个表格。`
+    };
+  });
+}
+
 function buildTableValues(theme: RandomTableTheme): string[][] {
-  const header = [theme.title, ...Array.from({ length: theme.columnCount - 1 }, (_, index) => `字段 ${index + 1}`)];
-  const rows = Array.from({ length: theme.rowCount - 1 }, (_, rowIndex) => [
-    `记录 ${rowIndex + 1}`,
-    randomToken(theme.title, rowIndex + 1, 1),
-    randomToken(theme.title, rowIndex + 1, 2),
-    ...Array.from({ length: Math.max(theme.columnCount - 3, 0) }, (_, columnIndex) =>
-      randomToken(theme.title, rowIndex + 1, columnIndex + 3),
-    ),
-  ]);
+  const header = [
+    theme.title,
+    ...Array.from({ length: theme.columnCount - 1 }, (_, index) => {
+      const fieldIndex = index + 1;
+      if (fieldIndex === 1) return "数量";
+      if (fieldIndex === 2) return "金额";
+      return `字段 ${fieldIndex}`;
+    }),
+  ];
+  const rows = Array.from({ length: theme.rowCount - 1 }, (_, rowIndex) => {
+    const dataCells = Array.from({ length: theme.columnCount - 1 }, (_, columnOffset) => {
+      const fieldIndex = columnOffset + 1;
+      if (fieldIndex === 1) {
+        return numericIntegerToken(rowIndex + 1);
+      }
+      if (fieldIndex === 2) {
+        return numericDecimalToken(rowIndex + 1);
+      }
+      return randomToken(theme.title, rowIndex + 1, fieldIndex);
+    });
+    return [`记录 ${rowIndex + 1}`, ...dataCells];
+  });
 
   return [header, ...rows].map((row) => row.slice(0, theme.columnCount));
+}
+
+function numericIntegerToken(rowIndex: number): string {
+  return String(1200 + rowIndex * 37);
+}
+
+function numericDecimalToken(rowIndex: number): string {
+  return (500 + rowIndex * 128.75).toFixed(2);
 }
 
 function randomToken(seed: string, rowIndex: number, columnIndex: number): string {
@@ -345,7 +460,9 @@ function applyTableSettingsToTable(table: Word.Table, settings: WordTableFormatS
   table.shadingColor = settings.bodyFill;
   table.autoFitBehavior("Window");
 
-  table.font.name = settings.fontName;
+  table.font.name = DEFAULT_TEMPLATE_FONT_ASCII;
+  table.font.nameAscii = DEFAULT_TEMPLATE_FONT_ASCII;
+  table.font.nameFarEast = settings.fontName || DEFAULT_TEMPLATE_FONT_EAST_ASIA;
   table.font.size = settings.fontSize;
   table.font.color = settings.fontColor;
 
@@ -363,14 +480,98 @@ function applyTableSettingsToTable(table: Word.Table, settings: WordTableFormatS
     const row = rows.items[rowIndex];
     const isHeaderRow = rowIndex < headerRows;
 
-    row.font.name = settings.fontName;
+    row.font.name = DEFAULT_TEMPLATE_FONT_ASCII;
+    row.font.nameAscii = DEFAULT_TEMPLATE_FONT_ASCII;
+    row.font.nameFarEast = settings.fontName || DEFAULT_TEMPLATE_FONT_EAST_ASIA;
     row.font.size = settings.fontSize;
     row.font.color = settings.fontColor;
     row.font.bold = isHeaderRow;
     row.horizontalAlignment = settings.cellAlignment;
     row.verticalAlignment = "Center";
-    row.preferredHeight = 20;
+    row.preferredHeight = DEFAULT_TEMPLATE_ROW_HEIGHT_PT;
+    row.setHeight(DEFAULT_TEMPLATE_ROW_HEIGHT_PT, "Exactly");
+    const rowRangeAny = row.range as any;
+    if (rowRangeAny.paragraphFormat) {
+      rowRangeAny.paragraphFormat.alignment = "Left";
+      rowRangeAny.paragraphFormat.lineSpacing = DEFAULT_TEMPLATE_LINE_SPACING_PT;
+      rowRangeAny.paragraphFormat.spaceBefore = 0;
+      rowRangeAny.paragraphFormat.spaceAfter = 0;
+    }
     row.shadingColor = isHeaderRow ? settings.headerFill : settings.bodyFill;
+
+    const rowValues = normalizeRowValues(row.values);
+    for (let col = 0; col < row.cells.items.length; col += 1) {
+      const cell = row.cells.items[col];
+      const value = rowValues[col] ?? "";
+      applyCellFonts(cell, settings.fontName || DEFAULT_TEMPLATE_FONT_EAST_ASIA);
+      cell.horizontalAlignment = isPureNumeric(value) ? "Right" : settings.cellAlignment;
+    }
+  }
+}
+
+function applyDefaultTemplateToTable(table: Word.Table): void {
+  const settings = DEFAULT_WORD_TABLE_FORMAT_SETTINGS;
+  table.styleBuiltIn = Word.BuiltInStyleName.plainTable1;
+  table.styleBandedRows = false;
+  table.styleBandedColumns = false;
+  table.styleFirstColumn = false;
+  table.styleLastColumn = false;
+  table.styleTotalRow = false;
+  table.alignment = "Left";
+  table.headerRowCount = 1;
+  table.autoFitBehavior("Window");
+
+  table.font.name = DEFAULT_TEMPLATE_FONT_ASCII;
+  table.font.nameAscii = DEFAULT_TEMPLATE_FONT_ASCII;
+  table.font.nameFarEast = DEFAULT_TEMPLATE_FONT_EAST_ASIA;
+  table.font.size = settings.fontSize;
+  table.font.color = settings.fontColor;
+
+  // Match python-docx border strategy: top/bottom 1.5pt, inner 1pt, left/right none.
+  applyTableBorder(table, "Top", "#000000", Word.BorderType.single, 1.5);
+  applyTableBorder(table, "Bottom", "#000000", Word.BorderType.single, 1.5);
+  applyTableBorder(table, "InsideHorizontal", "#000000", Word.BorderType.single, 1);
+  applyTableBorder(table, "InsideVertical", "#000000", Word.BorderType.single, 1);
+  applyTableBorder(table, "Left", "#000000", Word.BorderType.none, 0);
+  applyTableBorder(table, "Right", "#000000", Word.BorderType.none, 0);
+
+  for (const row of table.rows.items) {
+    row.font.name = DEFAULT_TEMPLATE_FONT_ASCII;
+    row.font.nameAscii = DEFAULT_TEMPLATE_FONT_ASCII;
+    row.font.nameFarEast = DEFAULT_TEMPLATE_FONT_EAST_ASIA;
+    row.font.size = settings.fontSize;
+    row.font.color = settings.fontColor;
+    row.font.bold = false;
+    row.horizontalAlignment = "Left";
+    row.verticalAlignment = "Center";
+    row.preferredHeight = DEFAULT_TEMPLATE_ROW_HEIGHT_PT;
+    row.setHeight(DEFAULT_TEMPLATE_ROW_HEIGHT_PT, "Exactly");
+    applyRowBorder(row, "Left", "#000000", Word.BorderType.none, 0);
+    applyRowBorder(row, "Right", "#000000", Word.BorderType.none, 0);
+
+    if (row.cellCount > 0) {
+      const firstCell = row.cells.items[0];
+      applyCellBorder(firstCell, "Left", "#000000", Word.BorderType.none, 0);
+
+      const lastCell = row.cells.items[row.cells.items.length - 1];
+      applyCellBorder(lastCell, "Right", "#000000", Word.BorderType.none, 0);
+
+      const rowValues = normalizeRowValues(row.values);
+      for (let col = 0; col < row.cells.items.length; col += 1) {
+        const cell = row.cells.items[col];
+        applyCellFonts(cell, DEFAULT_TEMPLATE_FONT_EAST_ASIA);
+        const value = rowValues[col] ?? "";
+        cell.horizontalAlignment = isPureNumeric(value) ? "Right" : "Left";
+      }
+    }
+
+    const rowRangeAny = row.range as any;
+    if (rowRangeAny.paragraphFormat) {
+      rowRangeAny.paragraphFormat.alignment = "Left";
+      rowRangeAny.paragraphFormat.lineSpacing = DEFAULT_TEMPLATE_LINE_SPACING_PT;
+      rowRangeAny.paragraphFormat.spaceBefore = 0;
+      rowRangeAny.paragraphFormat.spaceAfter = 0;
+    }
   }
 }
 
@@ -385,6 +586,50 @@ function applyTableBorder(
   border.color = color;
   border.type = type;
   border.width = width;
+}
+
+function applyRowBorder(
+  row: Word.TableRow,
+  location: "Left" | "Right",
+  color: string,
+  type: Word.BorderType,
+  width: number,
+): void {
+  const border = row.getBorder(location);
+  border.color = color;
+  border.type = type;
+  border.width = width;
+}
+
+function applyCellBorder(
+  cell: Word.TableCell,
+  location: "Left" | "Right",
+  color: string,
+  type: Word.BorderType,
+  width: number,
+): void {
+  const border = cell.getBorder(location);
+  border.color = color;
+  border.type = type;
+  border.width = width;
+}
+
+function applyCellFonts(cell: Word.TableCell, eastAsiaFont: string): void {
+  const body = cell.body;
+  body.font.name = DEFAULT_TEMPLATE_FONT_ASCII;
+  body.font.nameAscii = DEFAULT_TEMPLATE_FONT_ASCII;
+  body.font.nameFarEast = eastAsiaFont;
+}
+
+function normalizeRowValues(values: string[][]): string[] {
+  if (!Array.isArray(values) || values.length === 0 || !Array.isArray(values[0])) {
+    return [];
+  }
+  return values[0].map((value) => String(value ?? "").trim());
+}
+
+function isPureNumeric(value: string): boolean {
+  return /^-?\d+(?:\.\d+)?$/.test(value.trim());
 }
 
 

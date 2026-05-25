@@ -1,4 +1,4 @@
-import { insertRandomWordTestTables } from "./office";
+import { applyWordDefaultTableTemplate, insertRandomWordTestTables } from "./office";
 
 type RibbonEvent = Office.AddinCommands.Event;
 
@@ -10,6 +10,7 @@ type CommandName =
   | "stamp"
   | "stamp-iso"
   | "word-stamp"
+  | "word-table-format"
   | "word-table-test";
 
 const LOCAL_SERVICE_HINT = "请先启动本地服务（npm run service），再重试。";
@@ -134,6 +135,14 @@ async function runQuickCommand(command: CommandName): Promise<void> {
     return;
   }
 
+  if (command === "word-table-format") {
+    const result = await applyWordDefaultTableTemplate();
+    if (result.appliedCount <= 0) {
+      throw new Error(result.message);
+    }
+    return;
+  }
+
   if (command === "word-table-test") {
     const wrote = await insertRandomWordTestTables();
     if (!wrote) {
@@ -148,7 +157,12 @@ async function runRibbonCommand(command: CommandName, event: RibbonEvent): Promi
     await runQuickCommand(command);
   } catch (error) {
     const reason = normalizeErrorMessage(error);
-    await writeSelectedText(`命令执行失败：${reason}`);
+    // Avoid polluting Word table cells when table-format commands fail.
+    if (command === "word-table-format" || command === "word-table-test") {
+      console.warn(`[word-command-failed] ${command}: ${reason}`);
+    } else {
+      await writeSelectedText(`命令执行失败：${reason}`);
+    }
   } finally {
     event.completed();
   }
@@ -182,6 +196,10 @@ async function insertWordStampFromRibbon(event: RibbonEvent): Promise<void> {
   await runRibbonCommand("word-stamp", event);
 }
 
+async function applyWordDefaultTemplateFromRibbon(event: RibbonEvent): Promise<void> {
+  await runRibbonCommand("word-table-format", event);
+}
+
 async function insertWordTestTablesFromRibbon(event: RibbonEvent): Promise<void> {
   await runRibbonCommand("word-table-test", event);
 }
@@ -194,5 +212,6 @@ Office.onReady(() => {
   Office.actions.associate("writeExcelStampFromRibbon", writeExcelStampFromRibbon);
   Office.actions.associate("writeExcelIsoStampFromRibbon", writeExcelIsoStampFromRibbon);
   Office.actions.associate("insertWordStampFromRibbon", insertWordStampFromRibbon);
+  Office.actions.associate("applyWordDefaultTemplateFromRibbon", applyWordDefaultTemplateFromRibbon);
   Office.actions.associate("insertWordTestTablesFromRibbon", insertWordTestTablesFromRibbon);
 });

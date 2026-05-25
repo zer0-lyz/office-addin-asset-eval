@@ -10,8 +10,8 @@
   <DefaultLocale>zh-CN</DefaultLocale>
   <DisplayName DefaultValue="资产评估助手" />
   <Description DefaultValue="用于 Word 和 Excel 的资产评估明细表辅助任务窗格。" />
-  <IconUrl DefaultValue="https://localhost:3000/assets/icon-32.png?v=20260525152500" />
-  <HighResolutionIconUrl DefaultValue="https://localhost:3000/assets/icon-80.png?v=20260525152500" />
+  <IconUrl DefaultValue="https://localhost:3000/assets/icon-32.png?v=20260526172000" />
+  <HighResolutionIconUrl DefaultValue="https://localhost:3000/assets/icon-80.png?v=20260526172000" />
   <SupportUrl DefaultValue="https://localhost:3000" />
   <AppDomains>
     <AppDomain>https://localhost:3000</AppDomain>
@@ -26,7 +26,7 @@
     </Sets>
   </Requirements>
   <DefaultSettings>
-    <SourceLocation DefaultValue="https://localhost:3000/index.html?page=assistant&amp;v=20260525165500" />
+    <SourceLocation DefaultValue="https://localhost:3000/index.html?page=assistant&amp;v=20260526172000" />
   </DefaultSettings>
   <Permissions>ReadWriteDocument</Permissions>
   <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
@@ -74,19 +74,19 @@
                     <Description resid="WordInsertStamp.Description" />
                   </Supertip>
                   <Icon>
-                    <bt:Image size="16" resid="Icon.WordStamp.16" />
-                    <bt:Image size="32" resid="Icon.WordStamp.32" />
-                    <bt:Image size="80" resid="Icon.WordStamp.80" />
+                    <bt:Image size="16" resid="Icon.Stamp.16" />
+                    <bt:Image size="32" resid="Icon.Stamp.32" />
+                    <bt:Image size="80" resid="Icon.Stamp.80" />
                   </Icon>
                   <Action xsi:type="ExecuteFunction">
-                    <FunctionName>insertWordStampFromRibbon</FunctionName>
+                    <FunctionName>applyWordDefaultTemplateFromRibbon</FunctionName>
                   </Action>
                 </Control>
                 <Control xsi:type="Button" id="AssetEvaluation.WordInsertTableButton">
-                  <Label resid="WordInsertTable.Label" />
+                  <Label resid="WordInsertTableTest.Label" />
                   <Supertip>
-                    <Title resid="WordInsertTable.Label" />
-                    <Description resid="WordInsertTable.Description" />
+                    <Title resid="WordInsertTableTest.Label" />
+                    <Description resid="WordInsertTableTest.Description" />
                   </Supertip>
                   <Icon>
                     <bt:Image size="16" resid="Icon.Scan.16" />
@@ -98,10 +98,10 @@
                   </Action>
                 </Control>
                 <Control xsi:type="Button" id="AssetEvaluation.WordTableSettingsButton">
-                  <Label resid="WordTableSettings.Label" />
+                  <Label resid="WordInsertTable.Label" />
                   <Supertip>
-                    <Title resid="WordTableSettings.Label" />
-                    <Description resid="WordTableSettings.Description" />
+                    <Title resid="WordInsertTable.Label" />
+                    <Description resid="WordInsertTable.Description" />
                   </Supertip>
                   <Icon>
                     <bt:Image size="16" resid="Icon.App.16" />
@@ -227,38 +227,38 @@
     </Hosts>
     <Resources>
       <bt:Images>
-        <bt:Image id="Icon.16" DefaultValue="https://localhost:3000/assets/icon-16.png?v=20260525165500" />
-        <bt:Image id="Icon.32" DefaultValue="https://localhost:3000/assets/icon-32.png?v=20260525165500" />
-        <bt:Image id="Icon.80" DefaultValue="https://localhost:3000/assets/icon-80.png?v=20260525165500" />
-        <bt:Image id="Icon.App.16" DefaultValue="https://localhost:3000/assets/icon-app-16.png?v=20260525165500" />
-        <bt:Image id="Icon.App.32" DefaultValue="https://localhost:3000/assets/icon-app-32.png?v=20260525165500" />
-        <bt:Image id="Icon.App.80" DefaultValue="https://localhost:3000/assets/icon-app-80.png?v=20260525165500" />
-        <bt:Image id="Icon.Health.16" DefaultValue="https://localhost:3000/assets/icon-health-16.png?v=20260525165500" />
-        <bt:Image id="Icon.Health.32" DefaultValue="https://localhost:3000/assets/icon-health-32.png?v=20260525165500" />
-        <bt:Image id="Icon.Health.80" DefaultValue="https://localhost:3000/assets/icon-health-80.png?v=20260525165500" />
-        <bt:Image id="Icon.Scan.16" DefaultValue="https://localhost:3000/assets/icon-scan-16.png?v=20260525165500" />
-        <bt:Image id="Icon.Scan.32" DefaultValue="https://localhost:3000/assets/icon-scan-32.png?v=20260525165500" />
-        <bt:Image id="Icon.Scan.80" DefaultValue="https://localhost:3000/assets/icon-scan-80.png?v=20260525165500" />
-        <bt:Image id="Icon.Stamp.16" DefaultValue="https://localhost:3000/assets/icon-stamp-16.png?v=20260525165500" />
-        <bt:Image id="Icon.Stamp.32" DefaultValue="https://localhost:3000/assets/icon-stamp-32.png?v=20260525165500" />
-        <bt:Image id="Icon.Stamp.80" DefaultValue="https://localhost:3000/assets/icon-stamp-80.png?v=20260525165500" />
-        <bt:Image id="Icon.WordStamp.16" DefaultValue="https://localhost:3000/assets/icon-word-stamp-16.png?v=20260525165500" />
-        <bt:Image id="Icon.WordStamp.32" DefaultValue="https://localhost:3000/assets/icon-word-stamp-32.png?v=20260525165500" />
-        <bt:Image id="Icon.WordStamp.80" DefaultValue="https://localhost:3000/assets/icon-word-stamp-80.png?v=20260525165500" />
+        <bt:Image id="Icon.16" DefaultValue="https://localhost:3000/assets/icon-16.png?v=20260526172000" />
+        <bt:Image id="Icon.32" DefaultValue="https://localhost:3000/assets/icon-32.png?v=20260526172000" />
+        <bt:Image id="Icon.80" DefaultValue="https://localhost:3000/assets/icon-80.png?v=20260526172000" />
+        <bt:Image id="Icon.App.16" DefaultValue="https://localhost:3000/assets/icon-app-16.png?v=20260526172000" />
+        <bt:Image id="Icon.App.32" DefaultValue="https://localhost:3000/assets/icon-app-32.png?v=20260526172000" />
+        <bt:Image id="Icon.App.80" DefaultValue="https://localhost:3000/assets/icon-app-80.png?v=20260526172000" />
+        <bt:Image id="Icon.Health.16" DefaultValue="https://localhost:3000/assets/icon-health-16.png?v=20260526172000" />
+        <bt:Image id="Icon.Health.32" DefaultValue="https://localhost:3000/assets/icon-health-32.png?v=20260526172000" />
+        <bt:Image id="Icon.Health.80" DefaultValue="https://localhost:3000/assets/icon-health-80.png?v=20260526172000" />
+        <bt:Image id="Icon.Scan.16" DefaultValue="https://localhost:3000/assets/icon-scan-16.png?v=20260526172000" />
+        <bt:Image id="Icon.Scan.32" DefaultValue="https://localhost:3000/assets/icon-scan-32.png?v=20260526172000" />
+        <bt:Image id="Icon.Scan.80" DefaultValue="https://localhost:3000/assets/icon-scan-80.png?v=20260526172000" />
+        <bt:Image id="Icon.Stamp.16" DefaultValue="https://localhost:3000/assets/icon-stamp-16.png?v=20260526172000" />
+        <bt:Image id="Icon.Stamp.32" DefaultValue="https://localhost:3000/assets/icon-stamp-32.png?v=20260526172000" />
+        <bt:Image id="Icon.Stamp.80" DefaultValue="https://localhost:3000/assets/icon-stamp-80.png?v=20260526172000" />
+        <bt:Image id="Icon.WordStamp.16" DefaultValue="https://localhost:3000/assets/icon-word-stamp-16.png?v=20260526172000" />
+        <bt:Image id="Icon.WordStamp.32" DefaultValue="https://localhost:3000/assets/icon-word-stamp-32.png?v=20260526172000" />
+        <bt:Image id="Icon.WordStamp.80" DefaultValue="https://localhost:3000/assets/icon-word-stamp-80.png?v=20260526172000" />
       </bt:Images>
       <bt:Urls>
         <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://localhost:3000" />
-        <bt:Url id="Taskpane.Commands.Url" DefaultValue="https://localhost:3000/commands.html?v=20260525152500" />
-        <bt:Url id="Taskpane.Url" DefaultValue="https://localhost:3000/index.html?page=assistant&amp;v=20260525152500" />
-        <bt:Url id="Taskpane.Url.Assistant" DefaultValue="https://localhost:3000/index.html?page=assistant&amp;v=20260525152500" />
-        <bt:Url id="Taskpane.Url.TableSettings" DefaultValue="https://localhost:3000/index.html?page=table-settings&amp;v=20260525152500" />
-        <bt:Url id="Taskpane.Url.Health" DefaultValue="https://localhost:3000/index.html?v=20260525152500#cmd=health" />
-        <bt:Url id="Taskpane.Url.HealthVerbose" DefaultValue="https://localhost:3000/index.html?v=20260525152500#cmd=health-verbose" />
-        <bt:Url id="Taskpane.Url.Scan" DefaultValue="https://localhost:3000/index.html?v=20260525152500#cmd=scan" />
-        <bt:Url id="Taskpane.Url.ScanPreview" DefaultValue="https://localhost:3000/index.html?v=20260525152500#cmd=scan-preview" />
-        <bt:Url id="Taskpane.Url.Stamp" DefaultValue="https://localhost:3000/index.html?v=20260525152500#cmd=stamp" />
-        <bt:Url id="Taskpane.Url.StampIso" DefaultValue="https://localhost:3000/index.html?v=20260525152500#cmd=stamp-iso" />
-        <bt:Url id="Taskpane.Url.WordStamp" DefaultValue="https://localhost:3000/index.html?v=20260525152500#cmd=word-stamp" />
+        <bt:Url id="Taskpane.Commands.Url" DefaultValue="https://localhost:3000/commands.html?v=20260526172000" />
+        <bt:Url id="Taskpane.Url" DefaultValue="https://localhost:3000/index.html?page=assistant&amp;v=20260526172000" />
+        <bt:Url id="Taskpane.Url.Assistant" DefaultValue="https://localhost:3000/index.html?page=assistant&amp;v=20260526172000" />
+        <bt:Url id="Taskpane.Url.TableSettings" DefaultValue="https://localhost:3000/index.html?page=table-settings&amp;v=20260526172000" />
+        <bt:Url id="Taskpane.Url.Health" DefaultValue="https://localhost:3000/index.html?v=20260526172000#cmd=health" />
+        <bt:Url id="Taskpane.Url.HealthVerbose" DefaultValue="https://localhost:3000/index.html?v=20260526172000#cmd=health-verbose" />
+        <bt:Url id="Taskpane.Url.Scan" DefaultValue="https://localhost:3000/index.html?v=20260526172000#cmd=scan" />
+        <bt:Url id="Taskpane.Url.ScanPreview" DefaultValue="https://localhost:3000/index.html?v=20260526172000#cmd=scan-preview" />
+        <bt:Url id="Taskpane.Url.Stamp" DefaultValue="https://localhost:3000/index.html?v=20260526172000#cmd=stamp" />
+        <bt:Url id="Taskpane.Url.StampIso" DefaultValue="https://localhost:3000/index.html?v=20260526172000#cmd=stamp-iso" />
+        <bt:Url id="Taskpane.Url.WordStamp" DefaultValue="https://localhost:3000/index.html?v=20260526172000#cmd=word-stamp" />
       </bt:Urls>
       <bt:ShortStrings>
         <bt:String id="GetStarted.Title" DefaultValue="启动资产评估助手" />
@@ -274,8 +274,9 @@
         <bt:String id="ExcelServiceMenu.Label" DefaultValue="H 服务测试" />
         <bt:String id="ExcelScanMenu.Label" DefaultValue="S 扫描测试" />
         <bt:String id="ExcelWriteMenu.Label" DefaultValue="T 写入测试" />
-        <bt:String id="WordInsertStamp.Label" DefaultValue="◆ 插入测试标记" />
-        <bt:String id="WordInsertTable.Label" DefaultValue="◆ 插入测试表" />
+        <bt:String id="WordInsertStamp.Label" DefaultValue="◆ 应用模板" />
+        <bt:String id="WordInsertTableTest.Label" DefaultValue="◆ 插入测试表" />
+        <bt:String id="WordInsertTable.Label" DefaultValue="◆ 表格设置" />
         <bt:String id="WordTableSettings.Label" DefaultValue="◆ 表格设置" />
       </bt:ShortStrings>
       <bt:LongStrings>
@@ -289,8 +290,9 @@
         <bt:String id="ExcelServiceMenu.Description" DefaultValue="展开服务测试二级功能。" />
         <bt:String id="ExcelScanMenu.Description" DefaultValue="展开扫描测试二级功能。" />
         <bt:String id="ExcelWriteMenu.Description" DefaultValue="展开写入测试二级功能。" />
-        <bt:String id="WordInsertStamp.Description" DefaultValue="在 Word 当前选区插入测试标记。" />
-        <bt:String id="WordInsertTable.Description" DefaultValue="在 Word 当前选区插入 3 个随机测试表格。" />
+        <bt:String id="WordInsertStamp.Description" DefaultValue="按固定模板直接应用到当前文档全部表格。" />
+        <bt:String id="WordInsertTableTest.Description" DefaultValue="在 Word 当前选区插入 3 个随机测试表格。" />
+        <bt:String id="WordInsertTable.Description" DefaultValue="仅在需要自定义时打开设置面板调整参数。" />
         <bt:String id="WordTableSettings.Description" DefaultValue="打开表格统一格式设置面板。" />
       </bt:LongStrings>
     </Resources>
