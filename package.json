@@ -11,6 +11,7 @@
     "dev:stable:status": "bash project-management/dev-stable.sh status",
     "dev:stable:stop": "bash project-management/dev-stable.sh stop",
     "dev:stable:restart": "bash project-management/dev-stable.sh restart",
+    "push:main:safe": "bash project-management/safe-push-main.sh",
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 0.0.0.0 --port 4173",
     "validate:manifest": "npx office-addin-manifest validate manifest.xml"

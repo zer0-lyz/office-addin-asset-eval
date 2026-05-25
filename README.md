@@ -2,6 +2,9 @@
 
 ## 启动
 
+当前唯一有效仓库目录：
+`/Users/lin/Library/CloudStorage/OneDrive-个人/共享/Codex/office 插件开发/office-addin-asset-eval`
+
 1. 安装依赖：
    ```bash
    npm install
@@ -18,6 +21,20 @@
    - `写入时间戳`：在当前单元格写入测试时间戳。
 
 默认任务窗格地址为 `https://localhost:3000/index.html`。
+
+## 安全推送（防漏推）
+
+每次提交后推荐执行：
+
+```bash
+npm run push:main:safe
+```
+
+该命令会强制校验：
+- 当前目录必须是唯一仓库目录；
+- 当前分支必须是 `main`；
+- 工作区必须干净；
+- 推送后远端 `origin/main` 的 HEAD 必须与本地一致。
 
 ## 稳定模式（推荐）
 
