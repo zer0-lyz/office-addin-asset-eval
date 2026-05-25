@@ -91,57 +91,104 @@ async function applyWordTableFormat(): Promise<string> {
     await context.sync();
 
     const total = tables.items.length;
+    if (total === 0) {
+      return "当前文档没有表格，未执行统一格式。";
+    }
+
     let success = 0;
     let failed = 0;
     const failures: string[] = [];
 
     for (let index = 0; index < tables.items.length; index += 1) {
       const table = tables.items[index];
+      let tableStepSuccess = 0;
+      const runStep = async (label: string, action: () => void) => {
+        try {
+          action();
+          await context.sync();
+          tableStepSuccess += 1;
+        } catch (error) {
+          failures.push(`第 ${index + 1} 张表（${label}）：${normalizeFailureDetail(error)}`);
+        }
+      };
+
       try {
-        const range = table.getRange();
-        range.font.name = "Calibri";
-        (range.font as any).nameFarEast = "等线";
-        range.font.size = 10.5;
-        const rangeAny = range as any;
-        if (rangeAny.paragraphFormat) {
+        await runStep("表格样式", () => {
+          const tableAny = table as any;
+          tableAny.styleBuiltIn = "TableGrid";
+          tableAny.styleFirstColumn = false;
+          tableAny.styleLastColumn = false;
+          tableAny.styleBandedRows = false;
+          tableAny.styleBandedColumns = false;
+        });
+
+        await runStep("字体", () => {
+          const range = table.getRange();
+          range.font.name = "Calibri";
+          (range.font as any).nameFarEast = "等线";
+          range.font.size = 10.5;
+          range.font.color = "#1F2937";
+        });
+
+        await runStep("段落", () => {
+          const rangeAny = table.getRange() as any;
+          if (!rangeAny.paragraphFormat) {
+            throw new Error("当前宿主不支持段落格式属性");
+          }
           rangeAny.paragraphFormat.alignment = "Left";
           rangeAny.paragraphFormat.lineSpacing = 16;
           rangeAny.paragraphFormat.spaceBefore = 0;
           rangeAny.paragraphFormat.spaceAfter = 0;
-        }
+        });
 
-        table.setCellPadding("Top", 4);
-        table.setCellPadding("Bottom", 4);
-        table.setCellPadding("Left", 4);
-        table.setCellPadding("Right", 4);
+        await runStep("单元格内边距", () => {
+          table.setCellPadding("Top", 4);
+          table.setCellPadding("Bottom", 4);
+          table.setCellPadding("Left", 4);
+          table.setCellPadding("Right", 4);
+        });
 
-        const borderLocations: Array<
-          "Top" | "Left" | "Bottom" | "Right" | "InsideHorizontal" | "InsideVertical"
-        > = ["Top", "Left", "Bottom", "Right", "InsideHorizontal", "InsideVertical"];
-        borderLocations.forEach((location) => {
-          const border = table.getBorder(location);
-          border.type = "Single";
-          border.width = 0.75;
-          border.color = "#808080";
+        await runStep("边框", () => {
+          const borderLocations: Array<
+            "Top" | "Left" | "Bottom" | "Right" | "InsideHorizontal" | "InsideVertical"
+          > = ["Top", "Left", "Bottom", "Right", "InsideHorizontal", "InsideVertical"];
+          borderLocations.forEach((location) => {
+            const border = table.getBorder(location);
+            border.type = "Single";
+            border.width = 0.75;
+            border.color = "#808080";
+          });
+        });
+
+        await runStep("表头行样式", () => {
+          const firstRow = table.rows.getFirstOrNullObject();
+          firstRow.load("isNullObject");
         });
 
         const firstRow = table.rows.getFirstOrNullObject();
         firstRow.load("isNullObject");
         await context.sync();
-
         if (!firstRow.isNullObject) {
-          const firstRowAny = firstRow as any;
-          if (typeof firstRowAny.getRange === "function") {
-            const firstRowRange = firstRowAny.getRange();
-            firstRowRange.font.bold = true;
-            firstRowRange.shadingColor = "#F2F2F2";
-          } else if (firstRowAny.font) {
-            firstRowAny.font.bold = true;
-          }
-          await context.sync();
+          await runStep("表头行加粗与底色", () => {
+            const firstRowAny = firstRow as any;
+            if (typeof firstRowAny.getRange === "function") {
+              const firstRowRange = firstRowAny.getRange();
+              firstRowRange.font.bold = true;
+              firstRowRange.shadingColor = "#E8EEF7";
+            } else if (firstRowAny.font) {
+              firstRowAny.font.bold = true;
+            } else {
+              throw new Error("无法访问表头行范围");
+            }
+          });
         }
 
-        success += 1;
+        if (tableStepSuccess > 0) {
+          success += 1;
+        } else {
+          failed += 1;
+          failures.push(`第 ${index + 1} 张表：未成功应用任何格式步骤`);
+        }
       } catch (error) {
         failed += 1;
         failures.push(`第 ${index + 1} 张表：${normalizeFailureDetail(error)}`);
