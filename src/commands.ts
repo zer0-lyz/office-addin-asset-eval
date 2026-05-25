@@ -1,7 +1,6 @@
 import { insertRandomWordTestTables } from "./office";
 
 type RibbonEvent = Office.AddinCommands.Event;
-const RIBBON_FEEDBACK_KEY = "asset-eval-ribbon-feedback";
 
 type CommandName =
   | "health"
@@ -58,16 +57,11 @@ async function writeSelectedText(text: string): Promise<void> {
   });
 }
 
-function emitRibbonFeedback(command: CommandName, status: "ok" | "error", detail: string): void {
+async function requestJson(path: string, init?: RequestInit): Promise<{ response: Response; payload: any }> {
+  const response = await fetch(getApiUrl(path), init);
+  let payload: any = null;
   try {
-    const payload = {
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      at: new Date().toLocaleTimeString("zh-CN", { hour12: false }),
-      command,
-      status,
-      detail
-    };
-    window.localStorage.setItem(RIBBON_FEEDBACK_KEY, JSON.stringify(payload));
+    payload = await response.json();
   } catch {
     payload = null;
   }
@@ -147,21 +141,14 @@ async function runQuickCommand(command: CommandName): Promise<void> {
     }
     return;
   }
-
 }
 
 async function runRibbonCommand(command: CommandName, event: RibbonEvent): Promise<void> {
   try {
-    const result = await executeRibbonCommand(command);
-    emitRibbonFeedback(command, "ok", result);
+    await runQuickCommand(command);
   } catch (error) {
     const reason = normalizeErrorMessage(error);
-    try {
-      await writeFallbackText(`命令执行失败：${reason}`);
-    } catch {
-      // Ignore fallback write failure and keep feedback emission.
-    }
-    emitRibbonFeedback(command, "error", reason);
+    await writeSelectedText(`命令执行失败：${reason}`);
   } finally {
     event.completed();
   }
